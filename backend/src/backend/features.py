@@ -95,3 +95,36 @@ def fix_length(waveform: torch.Tensor, n_samples: int) -> torch.Tensor:
         return torch.cat([torch.zeros(pad_left), waveform, torch.zeros(pad_right)])
 
     return waveform
+
+
+def log_mel_spectrogram(waveform: torch.Tensor, config: FeatureConfig) -> torch.Tensor:
+    """Turn audio into a log-mel spectrogram in dB, shape [n_mels, frames]."""
+    to_mel = torchaudio.transforms.MelSpectrogram(
+        sample_rate=config.sample_rate,
+        n_fft=config.n_fft,
+        win_length=config.win_length,
+        hop_length=config.hop_length,
+        n_mels=config.n_mels,
+    )
+    power = to_mel(waveform)
+
+    # Convert power to dB. The floor turns silence into -100 dB instead of -infinity.
+    return 10 * torch.log10(torch.clamp(power, min=1e-10))
+
+
+def preprocess(waveform: torch.Tensor, config: FeatureConfig) -> torch.Tensor:
+    """Turn audio from load_audio into model input, shape [1, 1, n_mels, frames]."""
+    waveform = trim_silence(
+        waveform,
+        top_db=config.trim_top_db,
+        frame_length=config.win_length,
+        hop_length=config.hop_length,
+    )
+    waveform = peak_normalize(waveform)
+    waveform = fix_length(waveform, round(config.sample_rate * config.duration_s))
+
+    spectrogram = log_mel_spectrogram(waveform, config)
+    spectrogram = (spectrogram - config.mean) / config.std  # standardise
+
+    n_mels, n_frames = spectrogram.shape
+    return spectrogram.reshape(1, 1, n_mels, n_frames)  # a batch of 1, with 1 channel
