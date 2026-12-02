@@ -30,7 +30,7 @@ Formatting is handled by [`.editorconfig`](.editorconfig), Ruff for Python, and 
 
 **Python**
 
-- **Before pushing:** `uv run ruff format` and `uv run ruff check --fix`.
+- **Before pushing:** `uv run ruff format`, `uv run ruff check --fix` and `uv run pytest`.
 - **Naming:** `snake_case` for modules, functions and variables, `PascalCase` for classes, `UPPER_CASE` for constants.
 - **Type hints** on public functions.
 - **Dependencies:** `uv add --package backend <pkg>` or `uv add --package ml <pkg>`. Never use `pip install`. Commit `uv.lock` with the change.
