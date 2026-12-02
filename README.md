@@ -14,7 +14,7 @@ Recognise emotion in speech with convolutional neural networks. Record your voic
 ```
 backend/
 ├── src/backend/       API and the shared preprocessing (features.py)
-└── weights/           one folder per model: model.pt + manifest.json
+└── weights/           one folder per model: model.pt2 + manifest.json
 ml/                    training and evaluation; imports preprocessing from backend
 frontend/              SvelteKit app: recording, spectrogram, predictions
 docs/pipeline.md       how audio becomes a prediction; rules for data, models and the API

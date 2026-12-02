@@ -42,8 +42,8 @@ Changes to `features.py` affect every model, so they need team agreement.
 
 ## 4. Model format
 
-- Each model lives in `backend/weights/{model_id}/`, as `model.pt` + `manifest.json`.
-- TorchScript, runs on CPU, exported in eval mode.
+- Each model lives in `backend/weights/{model_id}/`, as `model.pt2` + `manifest.json`.
+- Saved with `torch.export.save`, not TorchScript, which PyTorch has deprecated. Runs on CPU, exported in eval mode, with a dynamic batch size. Loaded with `torch.export.load(path).module()`.
 - Input: the normalised spectrogram. Output: raw logits in the manifest's label order.
 - Anything model-specific (e.g. 3 channels and resizing for ResNet) goes inside the exported model.
 
@@ -83,5 +83,5 @@ The backend never stores uploaded audio.
 
 - [ ] Used the shared `features.py` and the committed split file
 - [ ] Test speakers untouched during training
-- [ ] Reloaded `model.pt` gives the same outputs as the trained model
+- [ ] Reloaded `model.pt2` gives the same outputs as the trained model
 - [ ] Manifest complete; metrics include UAR and chance level

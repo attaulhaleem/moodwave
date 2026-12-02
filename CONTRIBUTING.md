@@ -46,4 +46,4 @@ Formatting is handled by [`.editorconfig`](.editorconfig), Ruff for Python, and 
 ## Data and models
 
 - **Datasets** go in `data/<corpus>/`, which is not committed. Never commit audio.
-- **Model files** (`*.pt`, `*.onnx`) are stored with Git LFS automatically.
+- **Model files** (`*.pt`, `*.pt2`, `*.onnx`) are stored with Git LFS automatically.
