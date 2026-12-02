@@ -28,13 +28,15 @@ There is one implementation, `backend/src/backend/features.py`. Training imports
 Training, evaluation and the API all run the same steps:
 
 1. Mono, resampled to 16 kHz
-2. Trim leading/trailing silence
+2. Trim leading/trailing silence (anything more than 40 dB below the loudest frame)
 3. Peak-normalise the waveform
 4. Fix the length to 3 s (centre crop, or pad equally on both sides)
-5. Log-mel spectrogram: 25 ms window, 10 ms hop, 64 mel bands, in dB
+5. Log-mel spectrogram: 25 ms window, 10 ms hop, 64 mel bands, in dB (silence floors at -100 dB)
 6. Standardise with the mean/std of the training speakers
 
-With these defaults, the model input is `[1, 1, 64, 301]`. The parameters and the mean/std are **per model**.
+In code: `waveform = load_audio(path, config.sample_rate)`, then `preprocess(waveform, config)`. `config` is a `FeatureConfig`, which holds the parameters above. Waveform augmentation (training only) goes between the two calls.
+
+With the `FeatureConfig()` defaults, the model input is `[1, 1, 64, 301]`. The parameters and the mean/std are **per model**.
 
 Changes to `features.py` affect every model, so they need team agreement.
 
@@ -53,7 +55,7 @@ Changes to `features.py` affect every model, so they need team agreement.
 - `language`: ISO code (`en`, `zh`, …) or `multi`
 - `corpora`, `arch`, `display_name`
 - `labels`, in output order
-- `features`: preprocessing parameters, including mean/std
+- `features`: the model's `FeatureConfig` values, including mean/std
 - `metrics`: protocol, UAR, chance level, confusion matrix, and what the deployed weights are
 - `training`: seed, torch version, git commit, authors
 

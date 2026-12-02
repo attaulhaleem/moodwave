@@ -35,6 +35,8 @@ cd frontend && npm install
 
 **Run the frontend:** `cd frontend && npm run dev`, then open http://localhost:5173. Backend and training commands will be added as those parts are built.
 
+**Run the tests:** `uv run pytest` from the repository root.
+
 **Data:** download datasets into `data/<corpus>/`.
 
 | Corpus | Language | Source |
