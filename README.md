@@ -17,9 +17,9 @@ core/
 backend/
 ├── src/backend/       the API
 └── weights/           one folder per model: model.pt2 + manifest.json
-ml/                    training and evaluation; imports preprocessing from core
+ml/                    training and evaluation: one script per model
 frontend/              SvelteKit app: recording, spectrogram, predictions
-docs/pipeline.md       how audio becomes a prediction; rules for data, models and the API
+docs/                  the rules and the guide to adding a model
 data/                  datasets, local only (not in git)
 ```
 
@@ -35,19 +35,14 @@ uv sync --all-packages
 cd frontend && npm install
 ```
 
-**Run the frontend:** `cd frontend && npm run dev`, then open http://localhost:5173. Backend and training commands will be added as those parts are built.
+**Make the dummy model** (untrained; lets the app run before real models exist): `uv run python ml/dummy_model.py`
 
-**Run the tests:** `uv run pytest` from the repository root.
+**Run the frontend:** `cd frontend && npm run dev`, then open http://localhost:5173.
 
-**Data:** download datasets into `data/<corpus>/`.
-
-| Corpus | Language | Source |
-|---|---|---|
-| RAVDESS | English | [zenodo.org/records/1188976](https://zenodo.org/records/1188976) |
-| CREMA-D | English | [github.com/CheyneyComputerScience/CREMA-D](https://github.com/CheyneyComputerScience/CREMA-D) |
-| EmoDB | German | [database.syntheticspeech.de](http://database.syntheticspeech.de) |
-| ESD | Mandarin, English | [github.com/HLTSingapore/Emotional-Speech-Data](https://github.com/HLTSingapore/Emotional-Speech-Data) |
+**Data:** download the datasets you need into `data/<id>/`, where `<id>` is the corpus id defined in [docs/pipeline.md](docs/pipeline.md#1-data-and-labels).
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the Git workflow and code conventions, and [docs/pipeline.md](docs/pipeline.md) before training a model or changing the API.
+- [CONTRIBUTING.md](CONTRIBUTING.md): how we work (Git, conventions, code style)
+- [docs/adding-a-model.md](docs/adding-a-model.md): how to add a model
+- [docs/pipeline.md](docs/pipeline.md): the rules every model and the app follow
