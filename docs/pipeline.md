@@ -42,7 +42,7 @@ Changes to `features.py` affect every model, so they need team agreement.
 
 ## 4. Model format
 
-- Each model is a folder `backend/weights/{name}/` holding `model.pt2` and `manifest.json`. The folder name is the model's id: lowercase letters, digits and dashes, e.g. `en-ravdess-smallcnn-v1`.
+- Each model is a folder `backend/weights/{name}/` holding `model.pt2` and `manifest.json`. The folder name is the model's id: lowercase letters, digits and dashes, e.g. `en-ravdess-cnn-v1` (see the naming convention in `CONTRIBUTING.md`).
 - `model.pt2` is the model in eval mode, saved with `torch.export` (not TorchScript, which PyTorch has deprecated). It runs on CPU and must accept a batch of 1:
 
   ```python
@@ -59,7 +59,7 @@ Changes to `features.py` affect every model, so they need team agreement.
 
 ```json
 {
-  "display_name": "Small CNN (RAVDESS)",
+  "display_name": "CNN (RAVDESS)",
   "language": "en",
   "corpora": ["ravdess"],
   "arch": "CNN",
@@ -106,7 +106,7 @@ The backend never stores uploaded audio.
 How you train is up to you: any architecture, scripts or notebooks, your own files in `ml/`. Only the model folder has to follow sections 4 and 5, so the model appears in the app like every other one, with no backend or frontend changes.
 
 1. Prepare audio with `load_audio` and `preprocess` from `core.features`, on the committed split. The app prepares recordings the same way; a model trained on audio prepared differently still loads, but predicts badly.
-2. Save `model.pt2` and `manifest.json` in `backend/weights/{name}/`. `ml/placeholder.py` is a complete example.
+2. Save `model.pt2` and `manifest.json` in `backend/weights/{name}/`, from a script named as in `CONTRIBUTING.md`. `ml/dummy_model.py` is a complete example.
 3. Run `uv run pytest`. It loads every model in `backend/weights/` and checks it against sections 4 and 5.
 4. Commit the folder (Git LFS stores `model.pt2`) with your training code, and open a pull request.
 

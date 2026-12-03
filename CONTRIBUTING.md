@@ -34,7 +34,8 @@ Formatting is handled by [`.editorconfig`](.editorconfig), Ruff for Python, and 
 - **Naming:** `snake_case` for modules, functions and variables, `PascalCase` for classes, `UPPER_CASE` for constants.
 - **Type hints** on public functions.
 - **Dependencies:** `uv add --package <name> <pkg>`, where `<name>` is `core`, `backend` or `ml`. Never use `pip install`. Commit `uv.lock` with the change.
-- **Notebooks** are for exploration only. Clear outputs before committing, and move anything reused into a `.py` module.
+- **Notebooks** are for exploration only and go in `ml/notebooks/`. Clear outputs before committing, and move anything reused into a `.py` module.
+- **Model scripts:** one script per model, `ml/<model>.py`, where `<model>` is `<corpus>_<architecture>` (e.g. `ravdess_cnn`, or `ravdess_cremad_cnn` for several corpora). It saves the model to `backend/weights/<language>-<model>-v<n>/`, the same name with dashes (e.g. `en-ravdess-cnn-v1`). Name your helper files however you like; starting them with the model name keeps them together.
 
 **Frontend**
 
