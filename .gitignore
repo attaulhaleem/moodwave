@@ -14,8 +14,9 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+# Anchored to the root so frontend/src/lib/ isn't ignored
+/lib/
+/lib64/
 parts/
 sdist/
 var/
@@ -225,6 +226,14 @@ __marimo__/
 
 # Datasets: downloaded locally, too large for git and not ours to redistribute
 /data/
+
+# Audio is never committed: a voice recording identifies its speaker
+*.wav
+*.flac
+*.mp3
+*.ogg
+*.webm
+*.m4a
 
 # Untrained dummy model, made locally by: uv run python ml/dummy_model.py
 /backend/weights/*-dummy-model-*/
