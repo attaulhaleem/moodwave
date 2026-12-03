@@ -1,13 +1,14 @@
-"""Tests for the API endpoints."""
+"""Tests for the API endpoints and main(), which starts the server."""
 
 import io
 
 import pytest
 import soundfile
 import torch
+import uvicorn
 from fastapi.testclient import TestClient
 
-from backend.app import MAX_UPLOAD_BYTES, create_app
+from backend.app import MAX_UPLOAD_BYTES, create_app, main
 
 LABELS = ["neutral", "happiness", "sadness"]
 
@@ -229,3 +230,37 @@ def test_predict_rejects_a_file_that_is_too_large_when_sent_as_a_stream(tmp_path
 
     assert "content-length" not in response.request.headers
     assert response.status_code == 413
+
+
+# main: where the server listens
+
+
+def record_where_main_listens(monkeypatch):
+    """Make main() note its host and port in a list, instead of starting a server."""
+    listened_on = []
+
+    def fake_run(app, host, port):
+        listened_on.append((host, port))
+
+    monkeypatch.setattr(uvicorn, "run", fake_run)
+    return listened_on
+
+
+def test_main_listens_on_localhost_8000_by_default(monkeypatch):
+    monkeypatch.delenv("HOST", raising=False)
+    monkeypatch.delenv("PORT", raising=False)
+    listened_on = record_where_main_listens(monkeypatch)
+
+    main()
+
+    assert listened_on == [("127.0.0.1", 8000)]
+
+
+def test_main_listens_where_host_and_port_say(monkeypatch):
+    monkeypatch.setenv("HOST", "0.0.0.0")
+    monkeypatch.setenv("PORT", "10000")
+    listened_on = record_where_main_listens(monkeypatch)
+
+    main()
+
+    assert listened_on == [("0.0.0.0", 10000)]

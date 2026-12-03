@@ -144,7 +144,11 @@ app = create_app()
 
 
 def main() -> None:
-    """Start the API at http://localhost:8000."""
+    """Start the API: at http://localhost:8000 unless HOST or PORT are set."""
     # Show our own log messages (e.g. skipped models) next to the server's.
     logging.basicConfig(level=logging.INFO, format="%(levelname)s:     %(message)s")
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+
+    # Online: HOST=0.0.0.0 accepts outside requests, and the platform sets PORT.
+    host = os.environ.get("HOST", "127.0.0.1")
+    port = int(os.environ.get("PORT", "8000"))
+    uvicorn.run(app, host=host, port=port)
