@@ -13,6 +13,7 @@ resolution-markers = [
 [manifest]
 members = [
     "backend",
+    "core",
     "ml",
     "voice-emotion-recognition",
 ]
@@ -53,21 +54,19 @@ name = "backend"
 version = "0.1.0"
 source = { editable = "backend" }
 dependencies = [
+    { name = "core" },
     { name = "fastapi" },
     { name = "python-multipart" },
-    { name = "soundfile" },
     { name = "torch" },
-    { name = "torchaudio" },
     { name = "uvicorn", extra = ["standard"] },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "core", editable = "core" },
     { name = "fastapi", specifier = ">=0.165.0" },
     { name = "python-multipart", specifier = ">=0.0.34" },
-    { name = "soundfile", specifier = ">=0.14.0" },
     { name = "torch", specifier = ">=2.15.0" },
-    { name = "torchaudio", specifier = ">=2.11.1" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.55.0" },
 ]
 
@@ -261,6 +260,23 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/d8/b8/bb129f524210c5d3eb8616876e02af280fba8b5554e0ac1afad80b51e06b/contourpy-1.4.0-cp315-cp315t-win32.whl", hash = "sha256:90feb8da006803a95ba573fddc9536357d0c3faddc3a4c9e22816ca49af52878", size = 371854, upload-time = "2026-09-11T19:04:48.106Z" },
     { url = "https://files.pythonhosted.org/packages/d8/b1/bc774d9d200cfc4f073bba78b1bb1cb3b55bf1c8c345eae41fc2db510459/contourpy-1.4.0-cp315-cp315t-win_amd64.whl", hash = "sha256:de503609fdb71f597634ca64fb4bd2f13d27c97f140e912b1e8ed93544840df0", size = 262450, upload-time = "2026-09-11T19:04:49.502Z" },
     { url = "https://files.pythonhosted.org/packages/54/bf/eb4ff492e1c3d027617b5a20e4e6d63a035b41b8cf77a95950159556a3a5/contourpy-1.4.0-cp315-cp315t-win_arm64.whl", hash = "sha256:78ed5c5f962b3e156109f0531b174a65ba80d13cc681a70227b12524c162e184", size = 587064, upload-time = "2026-09-11T19:04:51.148Z" },
+]
+
+[[package]]
+name = "core"
+version = "0.1.0"
+source = { editable = "core" }
+dependencies = [
+    { name = "soundfile" },
+    { name = "torch" },
+    { name = "torchaudio" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "soundfile", specifier = ">=0.14.0" },
+    { name = "torch", specifier = ">=2.15.0" },
+    { name = "torchaudio", specifier = ">=2.11.1" },
 ]
 
 [[package]]
@@ -873,7 +889,7 @@ name = "ml"
 version = "0.1.0"
 source = { virtual = "ml" }
 dependencies = [
-    { name = "backend" },
+    { name = "core" },
     { name = "matplotlib" },
     { name = "pandas" },
     { name = "scikit-learn" },
@@ -881,7 +897,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "backend", editable = "backend" },
+    { name = "core", editable = "core" },
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "pandas", specifier = ">=3.1.2" },
     { name = "scikit-learn", specifier = ">=1.9.1" },

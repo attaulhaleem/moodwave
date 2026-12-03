@@ -1,0 +1,17 @@
+[project]
+name = "core"
+version = "0.1.0"
+description = "Code shared by training and the API: audio preprocessing and model files"
+authors = [
+    { name = "Atta Ul Haleem", email = "58297355+Attaulhaleem@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "soundfile>=0.14.0",
+    "torch>=2.15.0",
+    "torchaudio>=2.11.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.3,<0.12.0"]
+build-backend = "uv_build"

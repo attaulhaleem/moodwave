@@ -9,6 +9,7 @@ dependencies = []
 members = [
     "backend",
     "ml",
+    "core",
 ]
 
 [dependency-groups]
@@ -16,3 +17,7 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+
+[tool.ruff]
+# Where our own packages live, so imports of them are grouped separately.
+src = ["backend/src", "core/src", "ml/src"]

@@ -6,7 +6,8 @@ import numpy as np
 import pytest
 import soundfile
 import torch
-from backend.features import (
+
+from core.features import (
     FeatureConfig,
     fix_length,
     load_audio,
