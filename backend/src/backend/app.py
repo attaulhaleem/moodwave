@@ -12,7 +12,6 @@ import torch
 import uvicorn
 from fastapi import FastAPI, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from backend.models import WEIGHTS_DIR, Model, load_models, predict
@@ -40,6 +39,10 @@ def choose_models(
     models: dict[str, Model], model_ids: list[str] | None, language: str | None
 ) -> list[Model]:
     """Pick the models for a prediction: by id, by language, or all of them."""
+    # weights/ is empty, wasn't downloaded, or every model in it failed to load.
+    if not models:
+        raise HTTPException(503, "No models are loaded.")
+
     if model_ids and language:
         raise HTTPException(422, "Give model_ids or language, not both.")
 
@@ -90,15 +93,6 @@ def create_app(weights_dir: Path = WEIGHTS_DIR) -> FastAPI:
 
     app = FastAPI(title="Voice Emotion Recognition", lifespan=lifespan)
 
-    # Added before CORS, so CORS wraps it and the browser can read its 413.
-    @app.middleware("http")
-    async def limit_upload_size(request: Request, call_next):
-        """Refuse a too-large upload from its Content-Length, before receiving it."""
-        length = request.headers.get("content-length", "")
-        if length.isdigit() and int(length) > MAX_UPLOAD_BYTES:
-            return JSONResponse({"detail": "The audio file is too large."}, 413)
-        return await call_next(request)
-
     origins = os.environ.get("CORS_ORIGINS", DEFAULT_ORIGINS).split(",")
     app.add_middleware(
         CORSMiddleware,
@@ -119,7 +113,8 @@ def create_app(weights_dir: Path = WEIGHTS_DIR) -> FastAPI:
         # id comes last, so a note called "id" in a manifest can't replace it.
         return [{**model.manifest, "id": model.id} for model in models]
 
-    @app.post("/predict")
+    # Refuses a larger request as it arrives, even one that doesn't state its size.
+    @app.post("/predict", max_body_size=MAX_UPLOAD_BYTES)
     def predict_emotion(
         request: Request,
         audio: UploadFile,
@@ -129,9 +124,6 @@ def create_app(weights_dir: Path = WEIGHTS_DIR) -> FastAPI:
         """Predict the emotion in a recording with each chosen model."""
         models = choose_models(request.app.state.models, model_ids, language)
 
-        # Uploads sent without a Content-Length are only checked here.
-        if audio.size > MAX_UPLOAD_BYTES:
-            raise HTTPException(413, "The audio file is too large.")
         # Never saved: held in memory, or in a temp file deleted after the request.
         data = audio.file.read()
 
@@ -152,7 +144,11 @@ app = create_app()
 
 
 def main() -> None:
-    """Start the API at http://localhost:8000."""
+    """Start the API: at http://localhost:8000 unless HOST or PORT are set."""
     # Show our own log messages (e.g. skipped models) next to the server's.
     logging.basicConfig(level=logging.INFO, format="%(levelname)s:     %(message)s")
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+
+    # Online: HOST=0.0.0.0 accepts outside requests, and the platform sets PORT.
+    host = os.environ.get("HOST", "127.0.0.1")
+    port = int(os.environ.get("PORT", "8000"))
+    uvicorn.run(app, host=host, port=port)

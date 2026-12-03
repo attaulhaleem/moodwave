@@ -1,13 +1,14 @@
-"""Tests for the API endpoints."""
+"""Tests for the API endpoints and main(), which starts the server."""
 
 import io
 
 import pytest
 import soundfile
 import torch
+import uvicorn
 from fastapi.testclient import TestClient
 
-from backend.app import MAX_UPLOAD_BYTES, create_app
+from backend.app import MAX_UPLOAD_BYTES, create_app, main
 
 LABELS = ["neutral", "happiness", "sadness"]
 
@@ -158,7 +159,9 @@ def test_predict_rejects_a_language_no_model_supports(tmp_path, save_model):
     assert "'zh'" in response.json()["detail"]
 
 
-def test_predict_rejects_an_unknown_model_id(tmp_path):
+def test_predict_rejects_an_unknown_model_id(tmp_path, save_model):
+    save_model(tmp_path / "en-a-v1", LABELS, n_outputs=3)
+
     with start_api(tmp_path) as client:
         response = post_audio(client, make_wav(seconds=2), model_ids=["en-missing-v1"])
 
@@ -176,6 +179,14 @@ def test_predict_rejects_model_ids_and_language_together(tmp_path, save_model):
 
     assert response.status_code == 422
     assert "not both" in response.json()["detail"]
+
+
+def test_predict_fails_when_no_models_are_loaded(tmp_path):
+    with start_api(tmp_path) as client:
+        response = post_audio(client, make_wav(seconds=2))
+
+    assert response.status_code == 503
+    assert "No models" in response.json()["detail"]
 
 
 def test_predict_rejects_a_file_that_is_not_audio(tmp_path, save_model):
@@ -203,4 +214,53 @@ def test_predict_rejects_a_file_that_is_too_large(tmp_path):
         response = post_audio(client, b"0" * (MAX_UPLOAD_BYTES + 1))
 
     assert response.status_code == 413
-    assert "too large" in response.json()["detail"]
+
+
+def test_predict_rejects_a_file_that_is_too_large_when_sent_as_a_stream(tmp_path):
+    files = {"audio": ("clip.wav", b"0" * (MAX_UPLOAD_BYTES + 1), "audio/wav")}
+
+    with start_api(tmp_path) as client:
+        upload = client.build_request("POST", "/predict", files=files)
+        # A stream doesn't state its size, so the server can't check it up front.
+        response = client.post(
+            "/predict",
+            content=iter([upload.read()]),
+            headers={"Content-Type": upload.headers["Content-Type"]},
+        )
+
+    assert "content-length" not in response.request.headers
+    assert response.status_code == 413
+
+
+# main: where the server listens
+
+
+def record_where_main_listens(monkeypatch):
+    """Make main() note its host and port in a list, instead of starting a server."""
+    listened_on = []
+
+    def fake_run(app, host, port):
+        listened_on.append((host, port))
+
+    monkeypatch.setattr(uvicorn, "run", fake_run)
+    return listened_on
+
+
+def test_main_listens_on_localhost_8000_by_default(monkeypatch):
+    monkeypatch.delenv("HOST", raising=False)
+    monkeypatch.delenv("PORT", raising=False)
+    listened_on = record_where_main_listens(monkeypatch)
+
+    main()
+
+    assert listened_on == [("127.0.0.1", 8000)]
+
+
+def test_main_listens_where_host_and_port_say(monkeypatch):
+    monkeypatch.setenv("HOST", "0.0.0.0")
+    monkeypatch.setenv("PORT", "10000")
+    listened_on = record_where_main_listens(monkeypatch)
+
+    main()
+
+    assert listened_on == [("0.0.0.0", 10000)]
