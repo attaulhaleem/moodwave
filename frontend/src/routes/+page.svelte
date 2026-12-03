@@ -1,17 +1,31 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { getModels, type Model } from '#lib/api.ts';
+	import { getModels, predict, type Model, type Prediction } from '#lib/api.ts';
 	import Recorder from '#lib/Recorder.svelte';
+	import Results from '#lib/Results.svelte';
 
 	let models: Model[] = $state([]);
 	let loading = $state(true);
 	let errorMessage = $state('');
 	let audioUrl = $state('');
+	let predictions: Prediction[] = $state([]);
+	let analysing = $state(false);
+	let analysisError = $state('');
 
-	function showRecording(wav: Blob): void {
+	async function analyse(wav: Blob): Promise<void> {
 		// Free the previous recording's address before making a new one.
 		if (audioUrl) URL.revokeObjectURL(audioUrl);
 		audioUrl = URL.createObjectURL(wav);
+
+		analysing = true;
+		analysisError = '';
+		predictions = [];
+		try {
+			predictions = await predict(wav);
+		} catch (error) {
+			analysisError = error instanceof Error ? error.message : String(error);
+		}
+		analysing = false;
 	}
 
 	// onMount runs only in the browser, not while SvelteKit renders the page on the server.
@@ -43,9 +57,19 @@
 	</ul>
 
 	<h2>Record</h2>
-	<Recorder onrecorded={showRecording} />
+	<!-- No new recording until this one's results are in, so they can't arrive out of order. -->
+	<Recorder onrecorded={analyse} disabled={analysing} />
 	{#if audioUrl}
-		<!-- Plays back exactly the file that will be sent for analysis. -->
+		<!-- Plays back exactly the file that was sent for analysis. -->
 		<audio controls src={audioUrl}></audio>
+	{/if}
+
+	{#if analysing}
+		<p>Analysing…</p>
+	{:else if analysisError}
+		<p>{analysisError}</p>
+	{:else if predictions.length > 0}
+		<h2>Results</h2>
+		<Results {predictions} {models} />
 	{/if}
 {/if}

@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { MAX_SECONDS, startRecording, type Recording } from '#lib/microphone.ts';
 
-	let { onrecorded }: { onrecorded: (wav: Blob) => void } = $props();
+	type Props = { onrecorded: (wav: Blob) => void; disabled?: boolean };
+	let { onrecorded, disabled = false }: Props = $props();
 
 	let recording: Recording | null = null;
 	let status: 'idle' | 'starting' | 'recording' = $state('idle');
@@ -50,7 +51,7 @@
 {#if status === 'recording'}
 	<button onclick={stop}>Stop ({Math.floor(seconds)} / {MAX_SECONDS} s)</button>
 {:else}
-	<button onclick={start} disabled={status === 'starting'}>Record</button>
+	<button onclick={start} disabled={disabled || status === 'starting'}>Record</button>
 {/if}
 
 {#if warning}
