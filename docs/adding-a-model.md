@@ -38,7 +38,9 @@ model_dir = Path("backend/weights/en-ravdess-cnn-v1")
 model_dir.mkdir(parents=True, exist_ok=True)
 
 example = spectrogram  # any preprocessed clip, as in step 2
-torch.export.save(torch.export.export(model.eval(), (example,)), model_dir / "model.pt2")
+torch.export.save(
+    torch.export.export(model.eval(), (example,)), model_dir / "model.pt2"
+)
 
 write_manifest(
     model_dir,
