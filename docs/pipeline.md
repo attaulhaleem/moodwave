@@ -82,6 +82,6 @@ The backend never stores uploaded audio.
 
 ## 7. Recording
 
-- 16 kHz mono 16-bit WAV, at most 10 s.
-- The browser's echo cancellation, noise suppression and auto-gain are off, because they distort the cues the models rely on.
+- 16-bit WAV at the microphone's own sample rate and channels, cut at exactly 10 s. The backend mixes it to mono and resamples it with the same code as the training files.
+- The browser's echo cancellation, noise suppression and auto-gain are off, because they distort the cues the models rely on. If the browser keeps one on, the page says so.
 - A short consent note is shown before recording.
