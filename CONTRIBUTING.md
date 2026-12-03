@@ -26,7 +26,7 @@ To review a pull request locally: `gh pr list`, then `gh pr checkout <number>`.
 
 ## Code
 
-Formatting is handled by [`.editorconfig`](.editorconfig), Ruff (Python), and Prettier and ESLint (frontend). In VS Code, install the **Python**, **Ruff**, **Svelte for VS Code** and **EditorConfig** extensions.
+Formatting is handled by [`.editorconfig`](.editorconfig), Ruff (Python), and Prettier and ESLint (frontend). In VS Code, install the extensions it recommends when you open the repository. CI runs the "Before pushing" checks below on every pull request.
 
 **Python**
 
