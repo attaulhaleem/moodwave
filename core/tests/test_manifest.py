@@ -79,6 +79,27 @@ def test_check_manifest_needs_languages_as_a_list():
         check_manifest(manifest, "en-test-v1")
 
 
+def test_check_manifest_needs_at_least_one_label():
+    manifest = {**DETAILS, "labels": [], "features": {"mean": -50.0, "std": 25.0}}
+
+    with pytest.raises(ValueError, match="labels must be a list"):
+        check_manifest(manifest, "en-test-v1")
+
+
+def test_check_manifest_needs_features_as_an_object():
+    manifest = {**DETAILS, "features": [-50.0, 25.0]}
+
+    with pytest.raises(ValueError, match="features must be an object"):
+        check_manifest(manifest, "en-test-v1")
+
+
+def test_check_manifest_needs_a_positive_std():
+    manifest = {**DETAILS, "features": {"mean": -50.0, "std": 0}}
+
+    with pytest.raises(ValueError, match="positive number"):
+        check_manifest(manifest, "en-test-v1")
+
+
 def test_check_manifest_needs_the_mean_and_std():
     manifest = {**DETAILS, "features": {"mean": -50.0}}
 
