@@ -56,6 +56,10 @@ write_manifest(
 
 `write_manifest` checks the [manifest fields](pipeline.md#5-manifest) and stops with a clear message if one is wrong. Extra keyword arguments, such as `seed=0`, are saved as notes. [`ml/dummy_model.py`](../ml/dummy_model.py) is a complete example you can run.
 
-## 4. Open a pull request
+## 4. Check it in the app
+
+`uv run pytest backend` checks every model folder and says what is wrong. Then try your model in the app ([README](../README.md#getting-started)).
+
+## 5. Open a pull request
 
 Run your script, commit the model folder with your training code (Git LFS stores `model.pt2`), and open a pull request as described in [CONTRIBUTING.md](../CONTRIBUTING.md). Report your test results in its description, as listed in the [evaluation rules](pipeline.md#2-evaluation).

@@ -11,9 +11,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.models import WEIGHTS_DIR, load_models
 
-# Sites allowed to call the API from a browser, comma-separated. The default is
-# the frontend's dev server; set CORS_ORIGINS to add the deployed frontend.
-DEFAULT_ORIGINS = "http://localhost:5173"
+# Pages allowed to call the API from a browser: npm run dev and npm run preview.
+# CORS_ORIGINS (comma-separated) replaces this list; it doesn't add to it.
+DEFAULT_ORIGINS = "http://localhost:5173,http://localhost:4173"
 
 
 def create_app(weights_dir: Path = WEIGHTS_DIR) -> FastAPI:

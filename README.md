@@ -37,6 +37,8 @@ cd frontend && npm install
 
 **Make the dummy model** (untrained; lets the app run before real models exist): `uv run python ml/dummy_model.py`
 
+**Run the backend:** `uv run backend`. API docs: http://localhost:8000/docs.
+
 **Run the frontend:** `cd frontend && npm run dev`, then open http://localhost:5173.
 
 **Data:** download the datasets you need into `data/<id>/`, where `<id>` is the corpus id defined in [docs/pipeline.md](docs/pipeline.md#1-data-and-labels).

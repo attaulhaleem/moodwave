@@ -73,8 +73,10 @@ Other fields are allowed as notes; the app ignores them.
 | Endpoint | Purpose |
 |---|---|
 | `GET /health` | Liveness check |
-| `GET /models` | All manifests, used by the frontend to build its menus |
+| `GET /models` | All manifests, each with its `id` (the folder name), used by the frontend to build its menus |
 | `POST /predict` | A WAV upload, plus optional `model_ids` or `language`. Returns, per model: labels, probabilities, top label, and the spectrogram the model saw |
+
+At startup, a model that breaks sections 4–5 is skipped, with the reason in the log.
 
 The backend never stores uploaded audio.
 

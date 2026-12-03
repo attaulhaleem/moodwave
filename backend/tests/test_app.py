@@ -1,5 +1,6 @@
 """Tests for the API endpoints."""
 
+import pytest
 from fastapi.testclient import TestClient
 
 from backend.app import create_app
@@ -42,12 +43,16 @@ def test_models_leaves_out_a_broken_model(tmp_path, save_model):
     assert [model["id"] for model in models] == ["en-good-v1"]
 
 
-def test_the_frontend_dev_server_may_call_the_api(tmp_path):
-    with start_api(tmp_path) as client:
-        response = client.get("/health", headers={"Origin": "http://localhost:5173"})
+# CORS: which pages a browser lets call the API
 
-    allowed = response.headers["access-control-allow-origin"]
-    assert allowed == "http://localhost:5173"
+
+# The frontend's npm run dev and npm run preview addresses.
+@pytest.mark.parametrize("origin", ["http://localhost:5173", "http://localhost:4173"])
+def test_the_local_frontend_may_call_the_api(tmp_path, origin):
+    with start_api(tmp_path) as client:
+        response = client.get("/health", headers={"Origin": origin})
+
+    assert response.headers["access-control-allow-origin"] == origin
 
 
 def test_other_sites_may_not_call_the_api(tmp_path):
@@ -55,3 +60,14 @@ def test_other_sites_may_not_call_the_api(tmp_path):
         response = client.get("/health", headers={"Origin": "https://example.com"})
 
     assert "access-control-allow-origin" not in response.headers
+
+
+def test_cors_origins_replaces_the_default_sites(tmp_path, monkeypatch):
+    monkeypatch.setenv("CORS_ORIGINS", "https://example.com")
+
+    with start_api(tmp_path) as client:
+        listed = client.get("/health", headers={"Origin": "https://example.com"})
+        default = client.get("/health", headers={"Origin": "http://localhost:5173"})
+
+    assert listed.headers["access-control-allow-origin"] == "https://example.com"
+    assert "access-control-allow-origin" not in default.headers
