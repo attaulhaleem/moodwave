@@ -13,7 +13,7 @@ Recognise emotion in speech with convolutional neural networks. Record your voic
 
 ```
 core/
-└── src/core/          shared by training and the API: preprocessing (features.py)
+└── src/core/          shared by training and the API: preprocessing, emotion labels
 backend/
 ├── src/backend/       the API
 └── weights/           one folder per model: model.pt2 + manifest.json
