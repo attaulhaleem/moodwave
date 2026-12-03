@@ -3,7 +3,7 @@
 Its predictions are random. It is also the shortest complete example of a model
 folder for the app: model.pt2 and manifest.json.
 
-Run from the repository root: uv run python ml/dummy_model.py
+Run: uv run python ml/dummy_model.py
 """
 
 from pathlib import Path
@@ -14,7 +14,9 @@ from torch import nn
 from core.features import FeatureConfig, preprocess
 from core.manifest import write_manifest
 
-MODEL_DIR = Path("backend/weights/en-dummy-model-v0")
+# Found from this file's location, so the script works from any folder.
+REPO_DIR = Path(__file__).resolve().parents[1]
+MODEL_DIR = REPO_DIR / "backend" / "weights" / "en-dummy-model-v0"
 LABELS = [
     "neutral",
     "calm",
