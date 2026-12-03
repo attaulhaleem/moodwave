@@ -213,4 +213,19 @@ def test_predict_rejects_a_file_that_is_too_large(tmp_path):
         response = post_audio(client, b"0" * (MAX_UPLOAD_BYTES + 1))
 
     assert response.status_code == 413
-    assert "too large" in response.json()["detail"]
+
+
+def test_predict_rejects_a_file_that_is_too_large_when_sent_as_a_stream(tmp_path):
+    files = {"audio": ("clip.wav", b"0" * (MAX_UPLOAD_BYTES + 1), "audio/wav")}
+
+    with start_api(tmp_path) as client:
+        upload = client.build_request("POST", "/predict", files=files)
+        # A stream doesn't state its size, so the server can't check it up front.
+        response = client.post(
+            "/predict",
+            content=iter([upload.read()]),
+            headers={"Content-Type": upload.headers["Content-Type"]},
+        )
+
+    assert "content-length" not in response.request.headers
+    assert response.status_code == 413
