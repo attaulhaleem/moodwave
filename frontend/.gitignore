@@ -18,6 +18,8 @@ Thumbs.db
 .env.*
 !.env.example
 !.env.test
+# Shared, no secrets: where npm run dev finds the local backend
+!.env.development
 
 # Vite
 vite.config.js.timestamp-*
