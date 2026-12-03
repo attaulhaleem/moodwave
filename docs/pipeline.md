@@ -23,7 +23,7 @@ Map each corpus's own labels to them. The set of labels and their order are **pe
 
 ## 3. Preprocessing
 
-There is one implementation, `backend/src/backend/features.py`. Training imports it (`from backend.features import ...`); never reimplement it. `ml/` and `backend/` share one `uv.lock`, so they always use the same `torch` and `torchaudio` versions.
+There is one implementation, `core/src/core/features.py`, in the `core` package that training and the API both import (`from core.features import ...`); never reimplement it. All packages share one `uv.lock`, so they always use the same `torch` and `torchaudio` versions.
 
 Training, evaluation and the API all run the same steps:
 

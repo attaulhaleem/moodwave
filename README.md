@@ -12,10 +12,12 @@ Recognise emotion in speech with convolutional neural networks. Record your voic
 ## Project Structure
 
 ```
+core/
+└── src/core/          shared by training and the API: preprocessing (features.py)
 backend/
-├── src/backend/       API and the shared preprocessing (features.py)
+├── src/backend/       the API
 └── weights/           one folder per model: model.pt2 + manifest.json
-ml/                    training and evaluation; imports preprocessing from backend
+ml/                    training and evaluation; imports preprocessing from core
 frontend/              SvelteKit app: recording, spectrogram, predictions
 docs/pipeline.md       how audio becomes a prediction; rules for data, models and the API
 data/                  datasets, local only (not in git)

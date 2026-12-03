@@ -10,7 +10,7 @@ from pathlib import Path
 import torch
 from torch import nn
 
-from backend.features import FeatureConfig, preprocess
+from core.features import FeatureConfig, preprocess
 
 MODEL_ID = "en-placeholder-cnn-v0"
 LABELS = [
