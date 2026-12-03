@@ -55,7 +55,7 @@ Changes to `features.py` affect every model, so they need team agreement.
 
 ## 5. Manifest
 
-`manifest.json` describes the model to the app. Write it however you like:
+`manifest.json` describes the model to the app. The easiest way to write it is `write_manifest` from `core.manifest`, which checks the details before saving (see `ml/dummy_model.py`); you can also write the file yourself:
 
 ```json
 {
@@ -79,7 +79,7 @@ Changes to `features.py` affect every model, so they need team agreement.
 | `features` | yes | Preprocessing settings used in training: `mean` and `std` of the training spectrograms, plus any `FeatureConfig` setting changed from its default |
 | `uar` | no | Test UAR, shown in the app |
 
-Other fields are allowed and ignored by the app. Put details like seed, test protocol and confusion matrix in the pull request.
+Other fields are allowed and ignored by the app (with `write_manifest`, pass them as extra keyword arguments, e.g. `seed=0`). Put details like test protocol and confusion matrix in the pull request.
 
 To change a published model, add a new version (`-v2`) instead of changing the old folder.
 

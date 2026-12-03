@@ -6,13 +6,13 @@ folder for the app: model.pt2 and manifest.json.
 Run from the repository root: uv run python ml/dummy_model.py
 """
 
-import json
 from pathlib import Path
 
 import torch
 from torch import nn
 
 from core.features import FeatureConfig, preprocess
+from core.manifest import write_manifest
 
 MODEL_DIR = Path("backend/weights/en-dummy-model-v0")
 LABELS = [
@@ -54,15 +54,15 @@ def main() -> None:
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     torch.export.save(torch.export.export(model, (example,)), MODEL_DIR / "model.pt2")
 
-    manifest = {
-        "display_name": "Dummy model (untrained, random predictions)",
-        "language": "en",
-        "corpora": [],
-        "arch": "CNN",
-        "labels": LABELS,
-        "features": {"mean": config.mean, "std": config.std},
-    }
-    (MODEL_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    write_manifest(
+        MODEL_DIR,
+        display_name="Dummy model (untrained, random predictions)",
+        language="en",
+        corpora=[],
+        arch="CNN",
+        labels=LABELS,
+        features=config,
+    )
 
     print(f"Saved {MODEL_DIR}")
 
