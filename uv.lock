@@ -57,6 +57,7 @@ dependencies = [
     { name = "core" },
     { name = "fastapi" },
     { name = "python-multipart" },
+    { name = "soundfile" },
     { name = "torch" },
     { name = "uvicorn", extra = ["standard"] },
 ]
@@ -66,6 +67,7 @@ requires-dist = [
     { name = "core", editable = "core" },
     { name = "fastapi", specifier = ">=0.165.0" },
     { name = "python-multipart", specifier = ">=0.0.34" },
+    { name = "soundfile", specifier = ">=0.14.0" },
     { name = "torch", specifier = ">=2.15.0" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.55.0" },
 ]

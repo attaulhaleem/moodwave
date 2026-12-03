@@ -10,6 +10,7 @@ dependencies = [
     "core",
     "fastapi>=0.165.0",
     "python-multipart>=0.0.34",
+    "soundfile>=0.14.0",
     "torch>=2.15.0",
     "uvicorn[standard]>=0.55.0",
 ]
