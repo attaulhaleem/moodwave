@@ -8,7 +8,8 @@
 	let loading = $state(true);
 	let errorMessage = $state('');
 	let audioUrl = $state('');
-	let predictions: Prediction[] = $state([]);
+	// Raw: always replaced whole, so Svelte needn't watch each of the spectrogram's numbers.
+	let predictions: Prediction[] = $state.raw([]);
 	let analysing = $state(false);
 	let analysisError = $state('');
 
