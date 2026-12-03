@@ -68,5 +68,5 @@ def load_models(weights_dir: Path = WEIGHTS_DIR) -> dict[str, Model]:
     if not models:
         logger.warning("No models found in %s.", weights_dir)
     else:
-        logger.info("Loaded %d models: %s", len(models), ", ".join(models))
+        logger.info("Loaded models: %s", ", ".join(models))
     return models
