@@ -21,4 +21,4 @@ dev = [
 
 [tool.ruff]
 # Where our own packages live, so imports of them are grouped separately.
-src = ["backend/src", "core/src", "ml/src"]
+src = ["backend/src", "core/src"]
