@@ -21,8 +21,8 @@ class TinyModel(nn.Module):
         return self.linear(per_band)
 
 
-def _save_model(model_dir, labels, n_outputs, languages=("en",)):
-    """Save a model folder the way a training script does."""
+def _save_model(model_dir, labels, n_outputs, languages=("en",), **notes):
+    """Save a model folder the way a training script does, with any extra notes."""
     config = FeatureConfig(mean=-50.0, std=25.0)
     example = preprocess(torch.zeros(config.sample_rate), config)
     model = TinyModel(n_outputs).eval()
@@ -37,10 +37,11 @@ def _save_model(model_dir, labels, n_outputs, languages=("en",)):
         arch="CNN",
         labels=labels,
         features=config,
+        **notes,
     )
 
 
 @pytest.fixture
 def save_model():
-    """Give a test the save_model(model_dir, labels, n_outputs, languages) function."""
+    """Give a test the save_model(model_dir, labels, n_outputs, ...) function."""
     return _save_model

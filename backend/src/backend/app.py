@@ -7,10 +7,12 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
+import soundfile
 import torch
 import uvicorn
 from fastapi import FastAPI, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from backend.models import WEIGHTS_DIR, Model, load_models, predict
@@ -48,11 +50,14 @@ def choose_models(
         return [models[model_id] for model_id in model_ids]
 
     if language:
-        return [
+        chosen = [
             model
             for model in models.values()
             if language in model.manifest["languages"]
         ]
+        if not chosen:
+            raise HTTPException(404, f"No model supports the language {language!r}.")
+        return chosen
 
     return list(models.values())
 
@@ -60,15 +65,19 @@ def choose_models(
 def read_audio(data: bytes, sample_rate: int) -> torch.Tensor:
     """Decode an uploaded audio file at sample_rate, checking it can be used."""
     try:
-        waveform = load_audio(io.BytesIO(data), sample_rate)
-    except (RuntimeError, ValueError) as error:  # not audio, or no samples
+        duration_s = soundfile.info(io.BytesIO(data)).duration  # from the header
+    except RuntimeError as error:  # not audio
         raise HTTPException(422, "Could not read the audio file.") from error
 
-    duration_s = len(waveform) / sample_rate
+    # Checked before decoding: a small compressed file can hold hours of audio.
     if duration_s > MAX_DURATION_S:
         message = f"The audio is {duration_s:.1f} s; the limit is {MAX_DURATION_S} s."
         raise HTTPException(422, message)
-    return waveform
+
+    try:
+        return load_audio(io.BytesIO(data), sample_rate)
+    except (RuntimeError, ValueError) as error:  # unreadable, or no samples
+        raise HTTPException(422, "Could not read the audio file.") from error
 
 
 def create_app(weights_dir: Path = WEIGHTS_DIR) -> FastAPI:
@@ -80,6 +89,15 @@ def create_app(weights_dir: Path = WEIGHTS_DIR) -> FastAPI:
         yield
 
     app = FastAPI(title="Voice Emotion Recognition", lifespan=lifespan)
+
+    # Added before CORS, so CORS wraps it and the browser can read its 413.
+    @app.middleware("http")
+    async def limit_upload_size(request: Request, call_next):
+        """Refuse a too-large upload from its Content-Length, before receiving it."""
+        length = request.headers.get("content-length", "")
+        if length.isdigit() and int(length) > MAX_UPLOAD_BYTES:
+            return JSONResponse({"detail": "The audio file is too large."}, 413)
+        return await call_next(request)
 
     origins = os.environ.get("CORS_ORIGINS", DEFAULT_ORIGINS).split(",")
     app.add_middleware(
@@ -98,7 +116,8 @@ def create_app(weights_dir: Path = WEIGHTS_DIR) -> FastAPI:
     def list_models(request: Request) -> list[dict]:
         """Every loaded model's manifest, plus its id, for the frontend's menus."""
         models = request.app.state.models.values()
-        return [{"id": model.id, **model.manifest} for model in models]
+        # id comes last, so a note called "id" in a manifest can't replace it.
+        return [{**model.manifest, "id": model.id} for model in models]
 
     @app.post("/predict")
     def predict_emotion(
@@ -110,15 +129,21 @@ def create_app(weights_dir: Path = WEIGHTS_DIR) -> FastAPI:
         """Predict the emotion in a recording with each chosen model."""
         models = choose_models(request.app.state.models, model_ids, language)
 
+        # Uploads sent without a Content-Length are only checked here.
         if audio.size > MAX_UPLOAD_BYTES:
             raise HTTPException(413, "The audio file is too large.")
-        data = audio.file.read()  # kept in memory only; audio is never saved
+        # Never saved: held in memory, or in a temp file deleted after the request.
+        data = audio.file.read()
 
-        # Each model gets the audio at its own sample rate.
-        return [
-            predict(model, read_audio(data, model.config.sample_rate))
-            for model in models
-        ]
+        # Each model gets the audio at its own sample rate, decoded once per rate.
+        waveforms = {}
+        predictions = []
+        for model in models:
+            rate = model.config.sample_rate
+            if rate not in waveforms:
+                waveforms[rate] = read_audio(data, rate)
+            predictions.append(predict(model, waveforms[rate]))
+        return predictions
 
     return app
 

@@ -7,7 +7,7 @@ import soundfile
 import torch
 from fastapi.testclient import TestClient
 
-from backend.app import create_app
+from backend.app import MAX_UPLOAD_BYTES, create_app
 
 LABELS = ["neutral", "happiness", "sadness"]
 
@@ -60,6 +60,17 @@ def test_models_leaves_out_a_broken_model(tmp_path, save_model):
         models = client.get("/models").json()
 
     assert [model["id"] for model in models] == ["en-good-v1"]
+
+
+def test_models_keeps_the_folder_name_as_id_when_a_note_is_called_id(
+    tmp_path, save_model
+):
+    save_model(tmp_path / "en-test-v1", LABELS, n_outputs=3, id="something-else")
+
+    with start_api(tmp_path) as client:
+        models = client.get("/models").json()
+
+    assert models[0]["id"] == "en-test-v1"
 
 
 # CORS: which pages a browser lets call the API
@@ -137,6 +148,16 @@ def test_predict_by_language_uses_every_model_that_supports_it(tmp_path, save_mo
     assert ids == ["de-a-v1", "de-en-a-v1"]
 
 
+def test_predict_rejects_a_language_no_model_supports(tmp_path, save_model):
+    save_model(tmp_path / "en-a-v1", LABELS, n_outputs=3, languages=["en"])
+
+    with start_api(tmp_path) as client:
+        response = post_audio(client, make_wav(seconds=2), language="zh")
+
+    assert response.status_code == 404
+    assert "'zh'" in response.json()["detail"]
+
+
 def test_predict_rejects_an_unknown_model_id(tmp_path):
     with start_api(tmp_path) as client:
         response = post_audio(client, make_wav(seconds=2), model_ids=["en-missing-v1"])
@@ -175,3 +196,11 @@ def test_predict_rejects_audio_longer_than_10_s(tmp_path, save_model):
 
     assert response.status_code == 422
     assert "the limit is 10 s" in response.json()["detail"]
+
+
+def test_predict_rejects_a_file_that_is_too_large(tmp_path):
+    with start_api(tmp_path) as client:
+        response = post_audio(client, b"0" * (MAX_UPLOAD_BYTES + 1))
+
+    assert response.status_code == 413
+    assert "too large" in response.json()["detail"]
