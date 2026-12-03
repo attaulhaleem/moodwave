@@ -47,7 +47,7 @@ These settings are the `FeatureConfig` defaults; they and the mean/std are **per
 ```json
 {
   "display_name": "CNN (RAVDESS)",
-  "language": "en",
+  "languages": ["en"],
   "corpora": ["ravdess"],
   "arch": "CNN",
   "labels": ["neutral", "calm", "happiness", "sadness"],
@@ -59,7 +59,7 @@ These settings are the `FeatureConfig` defaults; they and the mean/std are **per
 | Field | Required | Meaning |
 |---|---|---|
 | `display_name` | yes | Name shown in the app |
-| `language` | yes | Language code (`en`, `de`, `zh`, …), or `multi` |
+| `languages` | yes | Codes of the languages it supports (`en`, `de`, `zh`, …) |
 | `corpora` | yes | Ids of the corpora it was trained on (section 1) |
 | `arch` | yes | Architecture, e.g. `CNN` or `ResNet-18` |
 | `labels` | yes | Labels from section 1, in the order of the model's outputs |
@@ -73,8 +73,10 @@ Other fields are allowed as notes; the app ignores them.
 | Endpoint | Purpose |
 |---|---|
 | `GET /health` | Liveness check |
-| `GET /models` | All manifests, used by the frontend to build its menus |
-| `POST /predict` | A WAV upload, plus optional `model_ids` or `language`. Returns, per model: labels, probabilities, top label, and the spectrogram the model saw |
+| `GET /models` | All manifests, each with its `id` (the folder name), used by the frontend to build its menus |
+| `POST /predict` | A WAV upload, plus optional `model_ids` or `language` (picks the models whose `languages` include it). Returns, per model: labels, probabilities, top label, and the spectrogram the model saw |
+
+At startup, a model that breaks sections 4–5 is skipped, with the reason in the log.
 
 The backend never stores uploaded audio.
 

@@ -7,7 +7,7 @@ Train however you like: any architecture, your own scripts and notebooks in `ml/
 `<corpus>` is the corpus id from [pipeline section 1](pipeline.md#1-data-and-labels).
 
 - Script: `ml/<corpus>_<arch>.py`, e.g. `ml/ravdess_cnn.py`, or `ml/ravdess_cremad_cnn.py` for several corpora.
-- Model folder: `backend/weights/<language>-<corpus>-<arch>-v<n>/`, e.g. `en-ravdess-cnn-v1`.
+- Model folder: `backend/weights/<languages>-<corpus>-<arch>-v<n>/`, e.g. `en-ravdess-cnn-v1`, or `de-en-emodb-ravdess-cnn-v1` for several.
 - Helper files: any name. Starting them with the script's name keeps them together.
 
 ## 2. Prepare the audio
@@ -38,12 +38,14 @@ model_dir = Path("backend/weights/en-ravdess-cnn-v1")
 model_dir.mkdir(parents=True, exist_ok=True)
 
 example = spectrogram  # any preprocessed clip, as in step 2
-torch.export.save(torch.export.export(model.eval(), (example,)), model_dir / "model.pt2")
+torch.export.save(
+    torch.export.export(model.eval(), (example,)), model_dir / "model.pt2"
+)
 
 write_manifest(
     model_dir,
     display_name="CNN (RAVDESS)",
-    language="en",
+    languages=["en"],
     corpora=["ravdess"],
     arch="CNN",
     labels=["neutral", "calm", "happiness", "sadness"],  # in the order of the outputs
@@ -54,6 +56,10 @@ write_manifest(
 
 `write_manifest` checks the [manifest fields](pipeline.md#5-manifest) and stops with a clear message if one is wrong. Extra keyword arguments, such as `seed=0`, are saved as notes. [`ml/dummy_model.py`](../ml/dummy_model.py) is a complete example you can run.
 
-## 4. Open a pull request
+## 4. Check it in the app
+
+`uv run pytest backend` checks every model folder and says what is wrong. Then try your model in the app ([README](../README.md#getting-started)).
+
+## 5. Open a pull request
 
 Run your script, commit the model folder with your training code (Git LFS stores `model.pt2`), and open a pull request as described in [CONTRIBUTING.md](../CONTRIBUTING.md). Report your test results in its description, as listed in the [evaluation rules](pipeline.md#2-evaluation).

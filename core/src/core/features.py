@@ -1,6 +1,7 @@
 """Shared audio preprocessing for training, evaluation and the API."""
 
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 from typing import BinaryIO
 
@@ -97,16 +98,21 @@ def fix_length(waveform: torch.Tensor, n_samples: int) -> torch.Tensor:
     return waveform
 
 
-def log_mel_spectrogram(waveform: torch.Tensor, config: FeatureConfig) -> torch.Tensor:
-    """Turn audio into a log-mel spectrogram in dB, shape [n_mels, frames]."""
-    to_mel = torchaudio.transforms.MelSpectrogram(
+@cache  # built once per config, not once per clip
+def mel_transform(config: FeatureConfig) -> torchaudio.transforms.MelSpectrogram:
+    """The transform that turns audio into a mel spectrogram of power values."""
+    return torchaudio.transforms.MelSpectrogram(
         sample_rate=config.sample_rate,
         n_fft=config.n_fft,
         win_length=config.win_length,
         hop_length=config.hop_length,
         n_mels=config.n_mels,
     )
-    power = to_mel(waveform)
+
+
+def log_mel_spectrogram(waveform: torch.Tensor, config: FeatureConfig) -> torch.Tensor:
+    """Turn audio into a log-mel spectrogram in dB, shape [n_mels, frames]."""
+    power = mel_transform(config)(waveform)
 
     # Convert power to dB. The floor turns silence into -100 dB instead of -infinity.
     return 10 * torch.log10(torch.clamp(power, min=1e-10))

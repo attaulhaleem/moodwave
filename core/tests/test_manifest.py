@@ -9,7 +9,7 @@ from core.manifest import MANIFEST_FILE, check_manifest, write_manifest
 
 DETAILS = {
     "display_name": "Test model",
-    "language": "en",
+    "languages": ["en"],
     "corpora": ["ravdess"],
     "arch": "CNN",
     "labels": ["neutral", "happiness", "sadness"],
@@ -66,9 +66,37 @@ def test_check_manifest_accepts_a_hand_written_manifest():
 
 
 def test_check_manifest_rejects_a_missing_field():
-    manifest = {"display_name": "Test", "language": "en"}
+    manifest = {"display_name": "Test", "languages": ["en"]}
 
     with pytest.raises(ValueError, match="Missing fields: corpora, arch"):
+        check_manifest(manifest, "en-test-v1")
+
+
+def test_check_manifest_needs_languages_as_a_list():
+    manifest = {**DETAILS, "languages": "en", "features": {"mean": -50.0, "std": 25.0}}
+
+    with pytest.raises(ValueError, match="languages must be a list"):
+        check_manifest(manifest, "en-test-v1")
+
+
+def test_check_manifest_needs_at_least_one_label():
+    manifest = {**DETAILS, "labels": [], "features": {"mean": -50.0, "std": 25.0}}
+
+    with pytest.raises(ValueError, match="labels must be a list"):
+        check_manifest(manifest, "en-test-v1")
+
+
+def test_check_manifest_needs_features_as_an_object():
+    manifest = {**DETAILS, "features": [-50.0, 25.0]}
+
+    with pytest.raises(ValueError, match="features must be an object"):
+        check_manifest(manifest, "en-test-v1")
+
+
+def test_check_manifest_needs_a_positive_std():
+    manifest = {**DETAILS, "features": {"mean": -50.0, "std": 0}}
+
+    with pytest.raises(ValueError, match="positive number"):
         check_manifest(manifest, "en-test-v1")
 
 

@@ -9,14 +9,14 @@ from core.emotions import EMOTIONS
 from core.features import FeatureConfig
 
 MANIFEST_FILE = "manifest.json"
-REQUIRED_FIELDS = ("display_name", "language", "corpora", "arch", "labels", "features")
+REQUIRED_FIELDS = ("display_name", "languages", "corpora", "arch", "labels", "features")
 
 
 def write_manifest(
     model_dir: Path,
     *,
     display_name: str,
-    language: str,
+    languages: list[str],
     corpora: list[str],
     arch: str,
     labels: list[str],
@@ -31,7 +31,7 @@ def write_manifest(
     """
     manifest = {
         "display_name": display_name,
-        "language": language,
+        "languages": languages,
         "corpora": corpora,
         "arch": arch,
         "labels": labels,
@@ -57,7 +57,13 @@ def check_manifest(manifest: dict, folder_name: str) -> None:
     if missing:
         raise ValueError(f"Missing fields: {', '.join(missing)}.")
 
+    languages = manifest["languages"]
+    if not isinstance(languages, list) or not languages:
+        raise ValueError(f'languages must be a list, e.g. ["en"], not {languages!r}.')
+
     labels = manifest["labels"]
+    if not isinstance(labels, list) or not labels:
+        raise ValueError(f'labels must be a list, e.g. ["anger"], not {labels!r}.')
     unknown = [label for label in labels if label not in EMOTIONS]
     if unknown:
         raise ValueError(f"Unknown labels {unknown}. Use only: {', '.join(EMOTIONS)}.")
@@ -65,8 +71,17 @@ def check_manifest(manifest: dict, folder_name: str) -> None:
         raise ValueError(f"A label appears more than once: {labels}.")
 
     features = manifest["features"]
-    if "mean" not in features or "std" not in features:
-        raise ValueError("features must include the mean and std of the training data.")
+    if (
+        not isinstance(features, dict)
+        or "mean" not in features
+        or "std" not in features
+    ):
+        raise ValueError(
+            "features must be an object with the mean and std of the training data."
+        )
+    std = features["std"]
+    if not isinstance(std, int | float) or std <= 0:  # the input is divided by it
+        raise ValueError(f"features std must be a positive number, not {std!r}.")
     settings = [field.name for field in fields(FeatureConfig)]
     unknown_settings = [key for key in features if key not in settings]
     if unknown_settings:

@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from backend!")
+"""The web API that serves the models in backend/weights/."""

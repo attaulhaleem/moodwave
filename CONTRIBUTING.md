@@ -6,7 +6,7 @@ How we work together on this repository. To add a model, see [docs/adding-a-mode
 
 Every change goes through a branch and a pull request. `main` is protected, and pull requests are squash-merged, so each one becomes a single commit on `main`.
 
-1. Start from the latest `main`: `git switch main`, then `git pull`.
+1. Start from the latest `main`: `git switch main`, `git pull`, then `uv sync --all-packages`.
 2. Create a branch: `git switch -c feature/<short-name>`.
 3. Commit your changes and push: `git push -u origin feature/<short-name>`.
 4. Keep your branch current: `git fetch`, then `git merge origin/main`. Resolve conflicts on your branch.
@@ -26,7 +26,7 @@ To review a pull request locally: `gh pr list`, then `gh pr checkout <number>`.
 
 ## Code
 
-Formatting is handled by [`.editorconfig`](.editorconfig), Ruff (Python), and Prettier and ESLint (frontend). In VS Code, install the **Python**, **Ruff**, **Svelte for VS Code** and **EditorConfig** extensions.
+Formatting is handled by [`.editorconfig`](.editorconfig), Ruff (Python), and Prettier and ESLint (frontend). In VS Code, install the extensions it recommends when you open the repository. CI runs the "Before pushing" checks below on every pull request.
 
 **Python**
 
