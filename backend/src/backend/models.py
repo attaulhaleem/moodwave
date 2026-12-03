@@ -55,6 +55,24 @@ def load_model(model_dir: Path) -> Model:
     return Model(id=model_dir.name, manifest=manifest, config=config, module=module)
 
 
+def predict(model: Model, waveform: torch.Tensor) -> dict:
+    """Run one model on audio from load_audio, loaded at the model's sample rate."""
+    spectrogram = preprocess(waveform, model.config)  # [1, 1, n_mels, frames]
+    with torch.inference_mode():
+        logits = model.module(spectrogram)[0]  # one logit per label
+
+    probabilities = torch.softmax(logits, dim=0)
+    labels = model.manifest["labels"]
+    return {
+        "id": model.id,
+        "labels": labels,
+        "probabilities": probabilities.tolist(),
+        "top_label": labels[int(probabilities.argmax())],
+        # One row per mel band, lowest first. Rounded to keep the response small.
+        "spectrogram": spectrogram[0, 0].double().round(decimals=2).tolist(),
+    }
+
+
 def load_models(weights_dir: Path = WEIGHTS_DIR) -> dict[str, Model]:
     """Load every model in weights_dir, by id. Broken models are skipped and logged."""
     models = {}

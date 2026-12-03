@@ -7,7 +7,7 @@ Train however you like: any architecture, your own scripts and notebooks in `ml/
 `<corpus>` is the corpus id from [pipeline section 1](pipeline.md#1-data-and-labels).
 
 - Script: `ml/<corpus>_<arch>.py`, e.g. `ml/ravdess_cnn.py`, or `ml/ravdess_cremad_cnn.py` for several corpora.
-- Model folder: `backend/weights/<language>-<corpus>-<arch>-v<n>/`, e.g. `en-ravdess-cnn-v1`.
+- Model folder: `backend/weights/<languages>-<corpus>-<arch>-v<n>/`, e.g. `en-ravdess-cnn-v1`, or `de-en-emodb-ravdess-cnn-v1` for several.
 - Helper files: any name. Starting them with the script's name keeps them together.
 
 ## 2. Prepare the audio
@@ -45,7 +45,7 @@ torch.export.save(
 write_manifest(
     model_dir,
     display_name="CNN (RAVDESS)",
-    language="en",
+    languages=["en"],
     corpora=["ravdess"],
     arch="CNN",
     labels=["neutral", "calm", "happiness", "sadness"],  # in the order of the outputs

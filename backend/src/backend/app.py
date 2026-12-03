@@ -1,19 +1,74 @@
 """The web API: serves the models in backend/weights/ to the frontend."""
 
+import io
 import logging
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Annotated
 
+import torch
 import uvicorn
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
-from backend.models import WEIGHTS_DIR, load_models
+from backend.models import WEIGHTS_DIR, Model, load_models, predict
+from core.features import load_audio
 
 # Pages allowed to call the API from a browser: npm run dev and npm run preview.
 # CORS_ORIGINS (comma-separated) replaces this list; it doesn't add to it.
 DEFAULT_ORIGINS = "http://localhost:5173,http://localhost:4173"
+
+MAX_DURATION_S = 10  # the longest recording the frontend sends
+MAX_UPLOAD_BYTES = 5_000_000  # 10 s of 48 kHz stereo 32-bit audio is under 4 MB
+
+
+class Prediction(BaseModel):
+    """One model's answer. Listed here so the API docs page shows its fields."""
+
+    id: str  # the model's id, as in GET /models
+    labels: list[str]
+    probabilities: list[float]  # one per label, in the same order; they sum to 1
+    top_label: str
+    spectrogram: list[list[float]]  # the model's input: [n_mels][frames]
+
+
+def choose_models(
+    models: dict[str, Model], model_ids: list[str] | None, language: str | None
+) -> list[Model]:
+    """Pick the models for a prediction: by id, by language, or all of them."""
+    if model_ids and language:
+        raise HTTPException(422, "Give model_ids or language, not both.")
+
+    if model_ids:
+        unknown = [model_id for model_id in model_ids if model_id not in models]
+        if unknown:
+            raise HTTPException(404, f"Unknown model ids: {', '.join(unknown)}.")
+        return [models[model_id] for model_id in model_ids]
+
+    if language:
+        return [
+            model
+            for model in models.values()
+            if language in model.manifest["languages"]
+        ]
+
+    return list(models.values())
+
+
+def read_audio(data: bytes, sample_rate: int) -> torch.Tensor:
+    """Decode an uploaded audio file at sample_rate, checking it can be used."""
+    try:
+        waveform = load_audio(io.BytesIO(data), sample_rate)
+    except (RuntimeError, ValueError) as error:  # not audio, or no samples
+        raise HTTPException(422, "Could not read the audio file.") from error
+
+    duration_s = len(waveform) / sample_rate
+    if duration_s > MAX_DURATION_S:
+        message = f"The audio is {duration_s:.1f} s; the limit is {MAX_DURATION_S} s."
+        raise HTTPException(422, message)
+    return waveform
 
 
 def create_app(weights_dir: Path = WEIGHTS_DIR) -> FastAPI:
@@ -44,6 +99,26 @@ def create_app(weights_dir: Path = WEIGHTS_DIR) -> FastAPI:
         """Every loaded model's manifest, plus its id, for the frontend's menus."""
         models = request.app.state.models.values()
         return [{"id": model.id, **model.manifest} for model in models]
+
+    @app.post("/predict")
+    def predict_emotion(
+        request: Request,
+        audio: UploadFile,
+        model_ids: Annotated[list[str] | None, Form()] = None,
+        language: Annotated[str | None, Form()] = None,
+    ) -> list[Prediction]:
+        """Predict the emotion in a recording with each chosen model."""
+        models = choose_models(request.app.state.models, model_ids, language)
+
+        if audio.size > MAX_UPLOAD_BYTES:
+            raise HTTPException(413, "The audio file is too large.")
+        data = audio.file.read()  # kept in memory only; audio is never saved
+
+        # Each model gets the audio at its own sample rate.
+        return [
+            predict(model, read_audio(data, model.config.sample_rate))
+            for model in models
+        ]
 
     return app
 

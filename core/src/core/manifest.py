@@ -9,14 +9,14 @@ from core.emotions import EMOTIONS
 from core.features import FeatureConfig
 
 MANIFEST_FILE = "manifest.json"
-REQUIRED_FIELDS = ("display_name", "language", "corpora", "arch", "labels", "features")
+REQUIRED_FIELDS = ("display_name", "languages", "corpora", "arch", "labels", "features")
 
 
 def write_manifest(
     model_dir: Path,
     *,
     display_name: str,
-    language: str,
+    languages: list[str],
     corpora: list[str],
     arch: str,
     labels: list[str],
@@ -31,7 +31,7 @@ def write_manifest(
     """
     manifest = {
         "display_name": display_name,
-        "language": language,
+        "languages": languages,
         "corpora": corpora,
         "arch": arch,
         "labels": labels,
@@ -56,6 +56,10 @@ def check_manifest(manifest: dict, folder_name: str) -> None:
     missing = [field for field in REQUIRED_FIELDS if field not in manifest]
     if missing:
         raise ValueError(f"Missing fields: {', '.join(missing)}.")
+
+    languages = manifest["languages"]
+    if not isinstance(languages, list) or not languages:
+        raise ValueError(f'languages must be a list, e.g. ["en"], not {languages!r}.')
 
     labels = manifest["labels"]
     unknown = [label for label in labels if label not in EMOTIONS]

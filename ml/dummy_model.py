@@ -57,7 +57,7 @@ def main() -> None:
     write_manifest(
         MODEL_DIR,
         display_name="Dummy model (untrained, random predictions)",
-        language="en",
+        languages=["en"],
         corpora=[],
         arch="CNN",
         labels=LABELS,
