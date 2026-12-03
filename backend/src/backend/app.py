@@ -40,6 +40,10 @@ def choose_models(
     models: dict[str, Model], model_ids: list[str] | None, language: str | None
 ) -> list[Model]:
     """Pick the models for a prediction: by id, by language, or all of them."""
+    # weights/ is empty, wasn't downloaded, or every model in it failed to load.
+    if not models:
+        raise HTTPException(503, "No models are loaded.")
+
     if model_ids and language:
         raise HTTPException(422, "Give model_ids or language, not both.")
 

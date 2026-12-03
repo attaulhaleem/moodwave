@@ -158,7 +158,9 @@ def test_predict_rejects_a_language_no_model_supports(tmp_path, save_model):
     assert "'zh'" in response.json()["detail"]
 
 
-def test_predict_rejects_an_unknown_model_id(tmp_path):
+def test_predict_rejects_an_unknown_model_id(tmp_path, save_model):
+    save_model(tmp_path / "en-a-v1", LABELS, n_outputs=3)
+
     with start_api(tmp_path) as client:
         response = post_audio(client, make_wav(seconds=2), model_ids=["en-missing-v1"])
 
@@ -176,6 +178,14 @@ def test_predict_rejects_model_ids_and_language_together(tmp_path, save_model):
 
     assert response.status_code == 422
     assert "not both" in response.json()["detail"]
+
+
+def test_predict_fails_when_no_models_are_loaded(tmp_path):
+    with start_api(tmp_path) as client:
+        response = post_audio(client, make_wav(seconds=2))
+
+    assert response.status_code == 503
+    assert "No models" in response.json()["detail"]
 
 
 def test_predict_rejects_a_file_that_is_not_audio(tmp_path, save_model):
