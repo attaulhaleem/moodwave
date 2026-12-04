@@ -1,14 +1,12 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { getModels, predict, type Model, type Prediction } from '#lib/api.ts';
+	import { predict, type Prediction } from '#lib/api.ts';
+	import { server } from '#lib/models.svelte.ts';
 	import ModelPicker from '#lib/ModelPicker.svelte';
 	import Recorder from '#lib/Recorder.svelte';
 	import Results from '#lib/Results.svelte';
 
-	let models: Model[] = $state([]);
+	let models = $derived(server.models);
 	let selectedIds: string[] = $state([]);
-	let loading = $state(true);
-	let errorMessage = $state('');
 	let audioUrl = $state('');
 	// Raw: always replaced whole, so Svelte needn't watch each of the spectrogram's numbers.
 	let predictions: Prediction[] = $state.raw([]);
@@ -32,28 +30,18 @@
 		}
 		analysing = false;
 	}
-
-	// onMount runs only in the browser, not while SvelteKit renders the page on the server.
-	onMount(async () => {
-		try {
-			models = await getModels();
-		} catch (error) {
-			errorMessage = error instanceof Error ? error.message : String(error);
-		}
-		loading = false;
-	});
 </script>
 
-<h1>Voice Emotion Recognition</h1>
+<svelte:head>
+	<title>Voice Emotion Recognition</title>
+</svelte:head>
 
-{#if loading}
-	<!-- The free server sleeps when unused, and this first request wakes it up. -->
-	<p>Connecting to the server… After a quiet spell, it can take up to a minute to wake up.</p>
-{:else if errorMessage}
-	<p>{errorMessage}</p>
-{:else if models.length === 0}
+<h1>How do you sound?</h1>
+
+<!-- While the server is waking up, or can't be reached, the layout says so. -->
+{#if server.status === 'ready' && models.length === 0}
 	<p>The server has no models loaded.</p>
-{:else}
+{:else if server.status === 'ready'}
 	<h2>Models</h2>
 	<ModelPicker {models} bind:selectedIds />
 
