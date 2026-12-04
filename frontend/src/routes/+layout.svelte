@@ -27,7 +27,8 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-<!-- The header and footer are the same bar: a name on the left, links or a note on the right. -->
+<!-- The header and footer are the same bar: a name on the left, links or a note on the right.
+     The header stays at the top while the page scrolls. -->
 <header>
 	<div class="bar">
 		<a class="home" href={resolve('/')}>Voice Emotion Recognition</a>
@@ -55,7 +56,11 @@
 
 <style>
 	header {
+		position: sticky;
+		top: 0;
+		z-index: 2; /* above chart tooltips */
 		border-bottom: 1px solid var(--hairline);
+		background: var(--surface);
 	}
 
 	footer {
@@ -76,7 +81,7 @@
 		justify-content: space-between;
 		align-items: baseline;
 		gap: 0.5rem 1.5rem;
-		padding-block: 1.25rem;
+		padding-block: clamp(0.75rem, 2.5vw, 1.25rem); /* thinner on phones, where it wraps */
 		font-size: 0.95rem;
 		color: var(--text-secondary);
 	}

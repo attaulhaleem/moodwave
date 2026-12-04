@@ -38,6 +38,10 @@
 	box-sizing: border-box;
 }
 
+html {
+	scroll-padding-top: 6rem; /* what scrolls into view stops below the header, which stays put */
+}
+
 body {
 	display: flex;
 	flex-direction: column;

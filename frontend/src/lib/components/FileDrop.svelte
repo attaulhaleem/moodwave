@@ -38,6 +38,7 @@
 	.drop {
 		position: fixed;
 		inset: 1rem;
+		z-index: 3; /* over the whole page, header included */
 		display: grid;
 		place-items: center;
 		border: 2px solid var(--text-secondary);
