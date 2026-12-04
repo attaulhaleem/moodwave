@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import FileDrop from '#lib/components/FileDrop.svelte';
+	import LookCloser from '#lib/components/LookCloser.svelte';
 	import ModelSettings from '#lib/components/ModelSettings.svelte';
 	import RecordButton from '#lib/components/RecordButton.svelte';
 	import DotPlot from '#lib/charts/DotPlot.svelte';
 	import SentencePrompt from '#lib/components/SentencePrompt.svelte';
 	import TakePlayer from '#lib/components/TakePlayer.svelte';
-	import Spectrogram from '#lib/components/Spectrogram.svelte';
 	import UploadButton from '#lib/components/UploadButton.svelte';
 	import Verdict from '#lib/components/Verdict.svelte';
 	import { languagesOf, preferredLanguage } from '#lib/languages.ts';
@@ -114,12 +114,6 @@
 
 	{#if hasResults}
 		<DotPlot predictions={session.predictions} {models} />
-		<figure>
-			<Spectrogram spectrogram={session.predictions[0].spectrogram} />
-			<figcaption>
-				What the models heard: up to {speechSeconds} seconds from the middle of your take, once
-				the silence at both ends is trimmed.
-			</figcaption>
-		</figure>
+		<LookCloser predictions={session.predictions} {models} />
 	{/if}
 </section>

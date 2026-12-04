@@ -12,7 +12,17 @@ export type Model = {
 	arch: string;
 	labels: string[];
 	uar?: number;
-	features: { duration_s: number }; // seconds of audio the model hears; the server sends more
+	features: Features;
+};
+
+/** How a model turns sound into its input spectrogram. The server sends a few more settings. */
+export type Features = {
+	sample_rate: number; // Hz
+	duration_s: number; // seconds of sound the model hears
+	hop_length: number; // samples from one spectrogram column to the next
+	n_mels: number; // mel bands: the spectrogram's height
+	mean: number; // the training data's log-mel mean and standard deviation, which the
+	std: number; // spectrogram was standardised with
 };
 
 /** One model's answer, as POST /predict gives it. */

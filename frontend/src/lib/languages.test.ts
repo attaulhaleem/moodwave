@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import type { Model } from '#lib/api.ts';
 import {
 	ALL_LANGUAGES,
 	languageName,
@@ -7,23 +6,11 @@ import {
 	modelsFor,
 	preferredLanguage
 } from '#lib/languages.ts';
+import { makeModel } from '#lib/testData.ts';
 
-/** A model with only the fields these tests need. */
-function model(id: string, languages: string[]): Model {
-	return {
-		id,
-		languages,
-		display_name: id,
-		corpora: [],
-		arch: 'CNN',
-		labels: ['anger'],
-		features: { duration_s: 3 }
-	};
-}
-
-const english = model('en-cnn', ['en']);
-const german = model('de-cnn', ['de']);
-const both = model('de-en-cnn', ['de', 'en']);
+const english = makeModel('en-cnn', ['en']);
+const german = makeModel('de-cnn', ['de']);
+const both = makeModel('de-en-cnn', ['de', 'en']);
 
 describe('languageName', () => {
 	it('names a language code in English', () => {

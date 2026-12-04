@@ -15,3 +15,14 @@ export function seconds(value: number): string {
 export function count(n: number, noun: string): string {
 	return `${n} ${noun}${n === 1 ? '' : 's'}`;
 }
+
+/** A frequency, e.g. '430 Hz' or '1.2 kHz'. */
+export function frequency(hz: number): string {
+	if (hz < 1000) return `${Math.round(hz)}${NARROW_SPACE}Hz`;
+	return `${(hz / 1000).toFixed(1).replace(/\.0$/, '')}${NARROW_SPACE}kHz`;
+}
+
+/** A level in decibels with a true minus sign, e.g. '−32 dB'. */
+export function decibels(db: number): string {
+	return `${Math.round(db)}${NARROW_SPACE}dB`.replace('-', '−');
+}
