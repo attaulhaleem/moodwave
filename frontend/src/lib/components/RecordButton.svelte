@@ -78,7 +78,7 @@
 		{:else if phase === 'starting'}
 			Waiting for the microphone…
 		{:else}
-			{again ? 'Record again' : 'Record'} · or press Space
+			{again ? 'Record again' : 'Record'} <span class="keys">· or press Space</span>
 		{/if}
 	</p>
 </div>
@@ -152,5 +152,12 @@
 		margin: 0;
 		color: var(--text-secondary);
 		font-variant-numeric: tabular-nums;
+	}
+
+	/* A touch screen has no Space key to press. */
+	@media (pointer: coarse) {
+		.keys {
+			display: none;
+		}
 	}
 </style>

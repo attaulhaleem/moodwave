@@ -103,7 +103,7 @@
 	nav {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.25rem 1.25rem;
+		gap: 0.25rem clamp(0.75rem, 3vw, 1.25rem); /* closer on phones, to fit on one line */
 	}
 
 	/* :global reaches the link inside ExternalLink too. */

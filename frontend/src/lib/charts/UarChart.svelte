@@ -27,14 +27,13 @@
 
 <figure>
 	<figcaption>UAR by language</figcaption>
+	<!-- Name, bar and value side by side; on a narrow screen the name sits above the other two. -->
 	<div class="chart">
-		<span></span>
 		<div class="axis" aria-hidden="true">
 			{#each TICKS as tick (tick)}
 				<span style:left="{tick * 100}%">{percent(tick)}</span>
 			{/each}
 		</div>
-		<span></span>
 
 		{#each groups as group (group.code)}
 			<h3>{languageName(group.code)}</h3>
@@ -47,17 +46,18 @@
 					<Marker style={styleOf(model.id)} />
 					{model.display_name}
 				</button>
-				{#if model.uar === undefined}
-					<span class="missing">no test results yet</span>
-					<span class="value">–</span>
-				{:else}
-					<ScoreBar
-						value={model.uar}
-						chance={chanceOf(model)}
-						colour={styleOf(model.id).colour}
-					/>
-					<span class="value">{percent(model.uar)}</span>
-				{/if}
+				<div class="bar">
+					{#if model.uar === undefined}
+						<span class="missing">no test results yet</span>
+					{:else}
+						<ScoreBar
+							value={model.uar}
+							chance={chanceOf(model)}
+							colour={styleOf(model.id).colour}
+						/>
+					{/if}
+				</div>
+				<span class="value">{model.uar === undefined ? '–' : percent(model.uar)}</span>
 			{/each}
 		{/each}
 	</div>
@@ -66,6 +66,7 @@
 <style>
 	figure {
 		margin: 1.5rem 0 2.5rem;
+		container-type: inline-size; /* the layout below follows the chart's own width */
 	}
 
 	figcaption {
@@ -78,6 +79,40 @@
 		grid-template-columns: minmax(0, 15rem) 1fr 3rem;
 		align-items: center;
 		gap: 0.5rem 0.75rem;
+	}
+
+	.name {
+		grid-column: 1;
+	}
+
+	.axis,
+	.bar {
+		grid-column: 2;
+	}
+
+	.value {
+		grid-column: 3;
+	}
+
+	/* Too narrow for all three in a row: the name gets a row of its own. */
+	@container (max-width: 30rem) {
+		.chart {
+			grid-template-columns: 1fr 3rem;
+			row-gap: 0.25rem;
+		}
+
+		.name {
+			grid-column: 1 / -1;
+		}
+
+		.axis,
+		.bar {
+			grid-column: 1;
+		}
+
+		.value {
+			grid-column: 2;
+		}
 	}
 
 	.axis {

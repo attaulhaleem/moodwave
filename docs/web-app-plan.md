@@ -41,6 +41,7 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 - External links (GitHub, and a team member's website in the footer and on About) open in a new tab, marked ↗. GitHub has its mark before the name.
 - The footer's Back to top jumps to the top of the page.
 - Pages are prerendered static HTML. `GET /models` runs once per visit, and the pages share it.
+- Every page works down to a 320 px phone. Rows wrap instead of overflowing; wide tables and the confusion matrix scroll sideways on their own.
 - While it is pending, one quiet line under the header says "Waking up the server… up to a minute". If it fails: "Can't reach the server. **Retry**".
 
 ## The app `/`
@@ -67,6 +68,7 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 - The languages and models are always in view, as pills that toggle: a chosen one has a dark outline. Hovering a model shows its facts (from scratch or transfer, UAR).
 - Default: the browser's language if a model supports it, else the first; all its models chosen.
 - The suggested sentences are in the chosen language, one per emotion, each written to invite it. They keep to the emotions the chosen models know; ↻ shows another.
+- On a touch screen, the button says only "Record": there is no Space key to press.
 
 ### Recording
 
@@ -248,6 +250,6 @@ All on `feature/web-app`, one commit per step, one pull request. Every step is b
 12. How it works page.
 13. `window_s` in predictions, shown on the tape.
 14. Styling.
-15. Review: settings always shown, stacked bars, a face by the verdict; About replaces How it works; "Details" sections replace the Look closer tabs; a sentence per emotion; a second dummy model, in German and English; a fixed header, a logo, a GitHub mark, Back to top, and a link to a team member's website.
+15. Review: settings always shown, stacked bars, a face by the verdict; About replaces How it works; "Details" sections replace the Look closer tabs; a sentence per emotion; a second dummy model, in German and English; a fixed header, a logo, a GitHub mark, Back to top, and a link to a team member's website; checked on phones down to 320 px.
 
 Nice-to-haves after that, if time allows.
