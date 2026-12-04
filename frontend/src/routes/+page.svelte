@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import ModelPicker from '#lib/components/ModelPicker.svelte';
+	import ModelSettings from '#lib/components/ModelSettings.svelte';
 	import RecordButton from '#lib/components/RecordButton.svelte';
 	import Results from '#lib/components/Results.svelte';
+	import { languagesOf, preferredLanguage } from '#lib/languages.ts';
 	import { server } from '#lib/models.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
 
@@ -14,6 +15,14 @@
 	let canAnalyseAgain = $derived(
 		session.phase === 'done' && (session.error !== '' || session.modelsChanged)
 	);
+
+	// Start with the visitor's own language, once the models are known.
+	$effect(() => {
+		if (session.language === '' && models.length > 0) {
+			const language = preferredLanguage(languagesOf(models), navigator.languages);
+			session.chooseLanguage(language, models);
+		}
+	});
 
 	// Leaving the page turns the microphone off.
 	onDestroy(() => void session.cancel());
@@ -42,9 +51,6 @@
 			onstop={() => session.stop()}
 		/>
 
-		{#if noModelChosen}
-			<p>Choose at least one model to record.</p>
-		{/if}
 		{#if session.error}
 			<p role="alert">{session.error}</p>
 		{/if}
@@ -53,7 +59,15 @@
 		{/if}
 		<p>Your voice is sent to the server, analysed and never stored.</p>
 
-		<ModelPicker {models} bind:selectedIds={session.modelIds} />
+		<ModelSettings
+			{models}
+			language={session.language}
+			bind:modelIds={session.modelIds}
+			onlanguage={(language: string) => session.chooseLanguage(language, models)}
+		/>
+		{#if noModelChosen}
+			<p>Choose at least one model to record.</p>
+		{/if}
 	{/if}
 </section>
 

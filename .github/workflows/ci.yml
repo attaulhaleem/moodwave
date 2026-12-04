@@ -48,6 +48,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run check
+      - run: npm test
       # Checks that the static site still builds; any address will do here.
       - run: npm run build
         env:

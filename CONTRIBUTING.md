@@ -38,7 +38,7 @@ Formatting is handled by [`.editorconfig`](.editorconfig), Ruff (Python), and Pr
 
 **Frontend**
 
-- **Before pushing:** `npm run format`, `npm run lint` and `npm run check`.
+- **Before pushing:** `npm run format`, `npm run lint`, `npm run check` and `npm test`.
 - **Naming:** components are `PascalCase.svelte`; other modules are `camelCase.ts`.
 - **Svelte 5 runes** (`$state`, `$derived`, `$props`), not `export let`.
 - **The API URL** comes from the `PUBLIC_API_URL` environment variable. Never hardcode it.

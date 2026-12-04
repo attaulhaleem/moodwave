@@ -1,5 +1,6 @@
-import { predict, type Prediction } from '#lib/api.ts';
+import { predict, type Model, type Prediction } from '#lib/api.ts';
 import { MAX_SECONDS, startRecording, type Recording } from '#lib/audio/microphone.ts';
+import { modelsFor } from '#lib/languages.ts';
 
 /** Where the visitor is: about to record, recording, waiting for the models, or reading results. */
 export type Phase = 'ready' | 'starting' | 'recording' | 'analysing' | 'done';
@@ -16,6 +17,8 @@ export type Take = {
  */
 class Session {
 	phase: Phase = $state('ready');
+	/** The language the visitor speaks, or ALL_LANGUAGES; '' until the models are known. */
+	language = $state('');
 	/** The models to ask, by id. */
 	modelIds: string[] = $state([]);
 	/** Seconds recorded so far. */
@@ -33,6 +36,12 @@ class Session {
 	warning = $state('');
 
 	#recording: Recording | null = null;
+
+	/** Switch to a language, with all of its models chosen. */
+	chooseLanguage(language: string, models: Model[]): void {
+		this.language = language;
+		this.modelIds = modelsFor(models, language).map((model) => model.id);
+	}
 
 	/** Turn the microphone on and start recording. The previous take goes once it starts. */
 	async record(): Promise<void> {
