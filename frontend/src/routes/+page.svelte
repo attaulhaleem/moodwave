@@ -4,6 +4,7 @@
 	import RecordButton from '#lib/components/RecordButton.svelte';
 	import Results from '#lib/components/Results.svelte';
 	import SentencePrompt from '#lib/components/SentencePrompt.svelte';
+	import Tape from '#lib/components/Tape.svelte';
 	import { languagesOf, preferredLanguage } from '#lib/languages.ts';
 	import { server } from '#lib/models.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
@@ -74,6 +75,10 @@
 		{/if}
 	{/if}
 </section>
+
+{#if session.sound}
+	<Tape sound={session.sound} live={session.phase === 'recording'} enough={speechSeconds} />
+{/if}
 
 {#if session.take}
 	<section aria-label="Your take">

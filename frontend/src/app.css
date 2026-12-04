@@ -1,0 +1,16 @@
+/* Colours shared by the whole site. Components use these names, never raw colours. */
+:root {
+	--surface: #ffffff;
+	--text: #191919;
+	--text-secondary: #666666;
+	--hairline: #e7e7e7;
+	--axis: #c2c2c2;
+
+	/* Spectrograms: one blue ramp, from the surface (silence) to dark blue (loud). */
+	--ramp-0: #ffffff;
+	--ramp-1: #cce3fd;
+	--ramp-2: #84b9f3;
+	--ramp-3: #338ced;
+	--ramp-4: #1b64be;
+	--ramp-5: #0e3d7e;
+}

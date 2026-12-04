@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { loadModels } from '#lib/models.svelte.ts';
 	import ServerStatus from '#lib/components/ServerStatus.svelte';
