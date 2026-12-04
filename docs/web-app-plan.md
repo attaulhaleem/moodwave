@@ -1,6 +1,6 @@
 # Web app plan
 
-The structure and behaviour of the GUI. Styling comes last.
+The structure and behaviour of the GUI, as built on `feature/web-app`.
 
 ## Requirements
 
@@ -20,13 +20,13 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 - **Answer, then detail.** One verdict first; charts wait under "Look closer", one at a time.
 - **One model, one mark.** Each model keeps the same colour and marker in every chart.
 - **Plain words.** Terms like UAR are explained where they appear.
-- **Charts** are SVG drawn by Svelte components, with no chart library; spectrograms are canvases with one colour map.
+- **Charts** are Svelte components in HTML, CSS and SVG, with no chart library; spectrograms are canvases with one colour map.
 
 ## Pages
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Voice Emotion Recognition      Evaluation   How it works   ⌥ │
+│ Voice Emotion Recognition   Evaluation  How it works  GitHub │
 ├──────────────────────────────────────────────────────────────┤
 │  /               the app: record → verdict → look closer     │
 │  /evaluation     how well each model does on unseen speakers │
@@ -36,7 +36,7 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- The title links home; ⌥ is the repo link.
+- The title links home; the current page is underlined.
 - Pages are prerendered static HTML. `GET /models` runs once per visit, and the pages share it.
 - While it is pending, one quiet line under the header says "Waking up the server… up to a minute". If it fails: "Can't reach the server. **Retry**".
 
@@ -68,7 +68,7 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 
 ```
 │                            ( ■ )                             │
-│                      Stop · 4.2 of 10 s                      │
+│                     Stop · 4.2 s of 10 s                     │
 │ ┌──────────────────────────────────────────────────────────┐ │
 │ │▓▓▒░▓▓▓▒▒▓▓▓▒░                                            │ │
 │ └──────────────────────────────────────────────────────────┘ │
@@ -90,8 +90,8 @@ The intro shrinks to one line, so the button, tape and verdict fit on one screen
 │ │▓▓▒░[▓▓▓▒▒▓▓▓▒▓▓]░░                                ▶ 0:04 │ │
 │ └──────────────────────────────────────────────────────────┘ │
 │                                                              │
-│   ANGER                                                      │
-│   3 of 3 models agree                                        │
+│   Anger                                                      │
+│   All 3 models agree                                         │
 │                                                              │
 │   How each model heard you    0 %        50 %        100 %   │
 │   anger                        ·      ○       ●  ◆           │
@@ -107,9 +107,9 @@ The intro shrinks to one line, so the button, tape and verdict fit on one screen
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- **Verdict:** the emotion most models put first; a tie goes to the higher average probability. If they disagree: "Mixed: anger (2), fear (1)". With one model: its emotion and probability.
+- **Verdict:** the emotion most models put first; a tie goes to the higher average probability. If they disagree: "2 of 3 models · 1 hears fear". With one model: its emotion and probability.
 - **Dot plot:** one row per emotion, one mark per model at its probability; hover a mark for the exact value. A model that doesn't know an emotion has no mark in its row.
-- `[ ]` on the tape marks the 3 s the models heard (optional, step 13).
+- `[ ]` on the tape, marking the 3 s the models heard, is not built yet (step 13).
 - Changing the models after a take shows **Analyse again**: it reuses the take.
 - The verdict is announced to screen readers.
 
@@ -119,7 +119,7 @@ The intro shrinks to one line, so the button, tape and verdict fit on one screen
 |---|---|---|
 | Spectrogram | What the models heard: 3 s × 64 mel bands, time and Hz axes, dB colour bar, hover readout (time · Hz · dB) | `spectrogram` in `POST /predict`; dB = value × `std` + `mean` |
 | Pitch & loudness | Pitch (Hz) and loudness (dB) over the take; median pitch, pitch range, speaking time. One line on how the verdict's emotion usually sounds, e.g. "Anger: loud, fast, high and varied pitch" | Computed in the browser from the take, for display only |
-| Models | Per model: its top 3 emotions; "When it says anger, it is right 64 % of the time on unseen voices"; UAR vs chance | Predictions and manifest metrics |
+| Models | Per model: its facts, its top 3 emotions, "When it says anger, it is right 64 % of the time on voices it never heard. Otherwise, the voice was most often fear.", and a UAR bar with a dashed tick at chance | Predictions and manifest metrics |
 
 ### Messages
 
@@ -143,75 +143,72 @@ Each is shown next to the control it concerns.
 │ How well do the models work?                                 │
 │ Every number comes from speakers the models never heard.     │
 │                                                              │
-│ UAR      CNN (RAVDESS)        ▇▇▇▇▇▇▇▇▇▇▇▇ 61 %              │
-│          ResNet-18 (RAVDESS)  ▇▇▇▇▇▇▇▇▇▇ 55 %                │
-│                               ¦ chance 13 %                  │
+│ UAR by language                0 %       50 %       100 %    │
+│ English                                                      │
+│ ● CNN (RAVDESS)               ▇▇▇▇▇¦▇▇▇▇▇▇░░░░░░░░   61 %    │
+│ ◆ ResNet-18 (RAVDESS)         ▇▇▇▇▇¦▇▇▇▇░░░░░░░░░░   55 %    │
 │                                                              │
-│ Model            Training  Language  Corpora  Emotions  UAR  │
-│ CNN (RAVDESS)    scratch   English   ravdess  8         61 % │
-│ ResNet-18 (RAV…) transfer  English   ravdess  8         55 % │
+│ Model  Training  Languages  Corpora  Emotions  UAR  Acc  F1  │
+│ …one row per model; a click on a name picks it               │
 │                                                              │
-│ ▾ CNN (RAVDESS)                       (click a row or bar)   │
-│   Tested with: leave-speakers-out, 5 folds, 24 speakers      │
-│   Accuracy 63 % · macro-F1 0.60                              │
-│   Confusion matrix (heatmap, row %)  ·  recall per emotion   │
+│ ● CNN (RAVDESS)                                              │
+│   How it was tested · N test speakers                        │
+│   UAR 61 %   Accuracy 64 %   Macro-F1 59 %   Guessing 13 %   │
+│   Which emotions it mixes up: confusion heatmap (row %)      │
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- UAR is explained once: "the average of each emotion's hit rate, so rare emotions count as much as common ones".
-- Bars are grouped by language; a missing metric shows "–".
+- UAR is explained once: "the average of each emotion's hit rate, so rare emotions count as much as common ones". The dashed tick is chance.
+- Bars are grouped by language, best first; a missing metric shows "–".
+- The heatmap's outlined diagonal is each emotion's hit rate, so it needs no separate recall chart. Hovering a cell reads out the counts.
 
 ## How it works `/how-it-works`
 
 ```
-( ● ) → 16 kHz mono → trim silence, middle 3 s → log-mel 64 × 301 → CNN → anger 72 %
+(Your voice) → (16 kHz mono) → (Middle 3 s) → (64 × 301) → (CNN) → (Verdict)
 ```
 
-- **Pipeline:** the steps above, each with a small figure and a one-line caption.
-- **The models:** from scratch, transfer learning (ResNet-18), any others.
+- **Pipeline:** the steps above, then one numbered line on each.
+- **The models:** the server's models, grouped by training: from scratch, transfer learning, other.
 - **Honest testing:** no speaker is in both the training and the test data.
-- **Emotion cues:** each emotion and how the voice tends to change.
-- **Privacy and ethics:** audio is analysed in memory and never stored; ask before recording someone.
+- **Emotion cues:** a table of each emotion and how the voice tends to change.
+- **Privacy and fair use:** audio is analysed in memory and never stored; ask before recording someone; never use the models to make decisions about people.
 - **Limits:** acted speech, microphones and rooms, accents; the server sleeps when idle.
-- **Team:** names; links to the README (who did what) and the repo.
+- **Team:** links to the README (method, results, who did what) and the repo.
 
 ## Components
 
 ```
+src/app.css                   colours, type and buttons for the whole site
 src/routes/
-  +layout.svelte              header, footer, server status
-  +page.svelte                the app: holds the choice of models, the take, the predictions
+  +layout.svelte              header, footer, server status; GET /models once
+  +page.svelte                the app: record, take, verdict, look closer
   evaluation/+page.svelte
   how-it-works/+page.svelte
 src/lib/
-  models.svelte.ts            new: GET /models once, shared; each model's colour and marker
-  analysis.ts                 new: spectrogram columns, loudness, pitch (live and for uploads)
-  sentences.ts                new: suggested sentences per language
-  api.ts, wav.ts,             exist
-  capture-worklet.ts
-  microphone.ts               exists → also hands each block of samples to the page
-  ServerStatus.svelte         new
-  ModelSettings.svelte        replaces ModelPicker: summary line + panel
-  RecordButton.svelte         replaces Recorder: button, level ring, Space key
-  Tape.svelte                 new
-  Verdict.svelte              new
-  DotPlot.svelte              new
-  LookCloser.svelte           new: the three tabs
-  Spectrogram.svelte          exists → axes, colour bar, hover readout
-  PitchLoudness.svelte        new
-  ModelNotes.svelte           new: the Models tab
-  UarChart.svelte             new (Evaluation)
-  ConfusionMatrix.svelte      new (Evaluation)
+  api.ts                      GET /models, POST /predict, and their types
+  models.svelte.ts            the server's models, shared; each model's colour and marker
+  session.svelte.ts           the take: recording, upload, analysis, messages
+  audio/                      microphone, capture worklet, WAV, decoding uploads, Sound
+  analysis/                   FFT, mel scale, spectrogram columns, loudness, pitch, voice summary
+  charts/                     Marker, DotPlot, Spectrogram, LineChart, ScoreBar, UarChart,
+                              ConfusionMatrix, colormap
+  components/                 RecordButton, UploadButton, FileDrop, SentencePrompt, Tape,
+                              TakePlayer, ModelSettings, ServerStatus, Verdict, Tabs,
+                              LookCloser, PitchLoudness, ModelNotes, ModelTable, ModelReport
+  verdict.ts, metrics.ts,     the logic behind the charts, each with unit tests
+  inputs.ts, languages.ts,
+  modelFacts.ts, format.ts
+  emotions.ts, sentences.ts,  fixed text and links
+  links.ts
 ```
-
-`Results.svelte` goes; `Verdict`, `DotPlot` and `LookCloser` replace it.
 
 ## Changes outside the frontend
 
 | Change | Needed for | Note |
 |---|---|---|
-| Optional manifest fields: `training` (`scratch` or `transfer`), `accuracy`, `macro_f1`, `confusion` (counts, true × predicted, in label order), `evaluation` (text), `test_speakers` | Models tab, Evaluation page | Document in `docs/pipeline.md` §5; check types in `check_manifest`. `GET /models` already passes extra fields through. |
-| *Optional:* each prediction gives `window_s: [start, end]`, where its 3 s sit in the take | `[ ]` on the tape | Small change to `core.features` with the same outputs: needs team agreement |
+| Optional manifest fields: `training` (`scratch` or `transfer`), `accuracy`, `macro_f1`, `confusion` (counts, true × predicted, in label order), `evaluation` (text), `test_speakers` | Models tab, Evaluation page | Done: documented in `docs/pipeline.md` §5 and checked by `check_manifest`. `GET /models` passes them through. |
+| *Proposed:* each prediction gives `window_s: [start, end]`, where its 3 s sit in the take | `[ ]` on the tape | Not built: a small change to `core.features` with the same outputs, which needs team agreement first |
 
 ## Nice-to-haves
 
@@ -223,13 +220,13 @@ src/lib/
 
 ## Steps
 
-All on `feature/web-app`, one commit per step, one pull request at the end.
+All on `feature/web-app`, one commit per step, one pull request. Every step is built except 13.
 
 1. Routes and layout: header, footer, three pages, shared `GET /models`, server status line.
 2. The app's skeleton: before, recording and after a take, with every message; today's components inside.
 3. Model settings: summary line and panel; default language from the browser.
 4. Record button: level ring, Space key, timer; suggested sentences.
-5. `analysis.ts` and the tape: the live, growing spectrogram.
+5. `analysis/` and the tape: the live, growing spectrogram.
 6. Upload a file: picker and drag-and-drop, decoded in the browser for the tape.
 7. Verdict and dot plot; Analyse again.
 8. Look closer: the tabs, and the spectrogram with axes, colour bar and hover readout.
@@ -237,7 +234,7 @@ All on `feature/web-app`, one commit per step, one pull request at the end.
 10. Manifest metrics (pipeline rules, `check_manifest`, dummy model), then the Models tab.
 11. Evaluation page.
 12. How it works page.
-13. *Optional:* `window_s` in predictions, shown on the tape.
+13. *Proposed, not built:* `window_s` in predictions, shown on the tape.
 14. Styling.
 
 Nice-to-haves after that, if time allows.
