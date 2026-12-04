@@ -59,11 +59,11 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 │                       or upload a file                       │
 │                                                              │
 │       Language  (English) (German) (All languages)           │
-│       Models  [✓ ● CNN] [✓ ■ ResNet-18] [✓ ◆ Dilated CNN]    │
+│       Models  (● CNN) (■ ResNet-18) (◆ Dilated CNN)          │
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- The languages and models are always in view, as pills. Hovering a model shows its facts (from scratch or transfer, UAR).
+- The languages and models are always in view, as pills that toggle: a chosen one has a dark outline. Hovering a model shows its facts (from scratch or transfer, UAR).
 - Default: the browser's language if a model supports it, else the first; all its models chosen.
 - The suggested sentences are in the chosen language, one per emotion, each written to invite it. They keep to the emotions the chosen models know; ↻ shows another.
 

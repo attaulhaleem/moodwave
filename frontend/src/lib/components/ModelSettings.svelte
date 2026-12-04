@@ -51,7 +51,12 @@
 		{#each shownModels as model (model.id)}
 			<!-- The facts show on hover, and screen readers read them as a description. -->
 			<label class="pill" title={facts(model)}>
-				<input type="checkbox" value={model.id} bind:group={modelIds} />
+				<input
+					class="visually-hidden"
+					type="checkbox"
+					value={model.id}
+					bind:group={modelIds}
+				/>
 				<Marker style={styleOf(model.id)} />
 				{model.display_name}
 			</label>
@@ -80,8 +85,9 @@
 		color: var(--text-secondary);
 	}
 
+	/* Each choice is a toggle: the radio button or checkbox inside is hidden. */
 	.pill {
-		position: relative; /* keeps the hidden radio button in place */
+		position: relative; /* keeps the hidden input in place */
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
@@ -102,17 +108,13 @@
 		color: var(--text);
 	}
 
+	/* A model left out keeps its marker, faded like its name. */
+	.pill:not(:has(input:checked)) :global(svg) {
+		opacity: 0.4;
+	}
+
 	.pill:has(input:focus-visible) {
 		outline: 2px solid var(--accent);
 		outline-offset: 2px;
-	}
-
-	input[type='checkbox'] {
-		margin: 0;
-		accent-color: var(--text);
-	}
-
-	input[type='checkbox']:focus-visible {
-		outline: none; /* the pill shows the focus instead */
 	}
 </style>
