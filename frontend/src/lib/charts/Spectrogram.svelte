@@ -98,7 +98,12 @@
 
 		<div class="times" aria-hidden="true">
 			{#each timeTicks as second (second)}
-				<span style:left="{(second / totalSeconds) * 100}%">{second} s</span>
+				<span
+					class:end={second / totalSeconds > 0.97}
+					style:left="{(second / totalSeconds) * 100}%"
+				>
+					{second} s
+				</span>
 			{/each}
 		</div>
 	</div>
@@ -208,6 +213,11 @@
 	.times span {
 		top: 0.2rem;
 		transform: translateX(-50%);
+	}
+
+	/* The last label ends at the edge instead of sticking out past it. */
+	.times .end {
+		transform: translateX(-100%);
 	}
 
 	.readout {

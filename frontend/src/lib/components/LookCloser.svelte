@@ -1,13 +1,23 @@
 <script lang="ts">
 	import type { Model, Prediction } from '#lib/api.ts';
+	import type { Sound } from '#lib/audio/sound.ts';
 	import Spectrogram from '#lib/charts/Spectrogram.svelte';
+	import PitchLoudness from '#lib/components/PitchLoudness.svelte';
 	import Tabs from '#lib/components/Tabs.svelte';
 	import { inputGroups } from '#lib/inputs.ts';
+	import { verdictOf } from '#lib/verdict.ts';
 
-	type Props = { predictions: Prediction[]; models: Model[] };
-	let { predictions, models }: Props = $props();
+	type Props = {
+		predictions: Prediction[];
+		models: Model[];
+		sound: Sound; // the take, decoded
+	};
+	let { predictions, models, sound }: Props = $props();
 
-	const TABS = [{ id: 'spectrogram', label: 'Spectrogram' }];
+	const TABS = [
+		{ id: 'spectrogram', label: 'Spectrogram' },
+		{ id: 'voice', label: 'Pitch & loudness' }
+	];
 	let selected = $state('spectrogram');
 
 	// Usually one picture: models made the same way see the same spectrogram.
@@ -29,6 +39,8 @@
 					{/if}
 					<Spectrogram values={group.prediction.spectrogram} features={group.features} />
 				{/each}
+			{:else if tab === 'voice'}
+				<PitchLoudness {sound} emotion={verdictOf(predictions).label} />
 			{/if}
 		{/snippet}
 	</Tabs>

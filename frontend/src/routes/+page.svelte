@@ -114,6 +114,8 @@
 
 	{#if hasResults}
 		<DotPlot predictions={session.predictions} {models} />
-		<LookCloser predictions={session.predictions} {models} />
+		{#if session.sound}
+			<LookCloser predictions={session.predictions} {models} sound={session.sound} />
+		{/if}
 	{/if}
 </section>
