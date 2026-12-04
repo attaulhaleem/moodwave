@@ -18,6 +18,12 @@
 	// The models hear only this many seconds from the middle of a take.
 	let speechSeconds = $derived(Math.max(...models.map((model) => model.features.duration_s)));
 	let noModelChosen = $derived(session.modelIds.length === 0);
+	// Every emotion the chosen models know, for the sentence to try.
+	let emotions = $derived(
+		models
+			.filter((model) => session.modelIds.includes(model.id))
+			.flatMap((model) => model.labels)
+	);
 	// A new take can start only between takes, and with a model to send it to.
 	let canStart = $derived(
 		!noModelChosen && (session.phase === 'ready' || session.phase === 'done')
@@ -57,7 +63,7 @@
 		{#if !session.take}
 			<div class="intro">
 				<p>Say one short sentence with feeling, about {speechSeconds} seconds.</p>
-				<SentencePrompt language={session.language} />
+				<SentencePrompt language={session.language} {emotions} />
 			</div>
 		{/if}
 
@@ -147,8 +153,14 @@
 		font-size: clamp(2rem, 7vw, 2.5rem);
 	}
 
+	.intro {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
 	.intro p {
-		margin: 0.25rem 0;
+		margin: 0;
 	}
 
 	.controls {

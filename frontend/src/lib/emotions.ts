@@ -26,3 +26,16 @@ export const EMOTION_EMOJI: Record<string, string> = {
 	calm: '😌',
 	boredom: '🥱'
 };
+
+/** How each emotion makes a voice sound, to follow "Try sounding …". */
+export const EMOTION_ADJECTIVES: Record<string, string> = {
+	anger: 'angry',
+	happiness: 'happy',
+	sadness: 'sad',
+	fear: 'scared',
+	disgust: 'disgusted',
+	surprise: 'surprised',
+	neutral: 'neutral',
+	calm: 'calm',
+	boredom: 'bored'
+};
