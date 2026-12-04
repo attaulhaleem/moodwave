@@ -4,9 +4,10 @@
 	import { page } from '$app/state';
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
-	import { REPO_URL } from '#lib/links.ts';
-	import { loadModels } from '#lib/models.svelte.ts';
+	import ExternalLink from '#lib/components/ExternalLink.svelte';
 	import ServerStatus from '#lib/components/ServerStatus.svelte';
+	import { loadModels } from '#lib/models.svelte.ts';
+	import { REPO_URL, TEAM, YEAR } from '#lib/site.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -26,13 +27,19 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
+<!-- The header and footer are the same bar: a name on the left, links or a note on the right. -->
 <header>
-	<a class="home" href={resolve('/')}>Voice Emotion Recognition</a>
-	<nav>
-		<a href={resolve('/evaluation')} aria-current={current('/evaluation')}>Evaluation</a>
-		<a href={resolve('/how-it-works')} aria-current={current('/how-it-works')}>How it works</a>
-		<a href={REPO_URL} rel="external">GitHub</a>
-	</nav>
+	<div class="bar">
+		<a class="home" href={resolve('/')}>Voice Emotion Recognition</a>
+		<nav>
+			<a href={resolve('/')} aria-current={current('/')}>Demo</a>
+			<a href={resolve('/evaluation')} aria-current={current('/evaluation')}>Evaluation</a>
+			<a href={resolve('/how-it-works')} aria-current={current('/how-it-works')}>
+				How it works
+			</a>
+			<ExternalLink href={REPO_URL}>GitHub</ExternalLink>
+		</nav>
+	</div>
 </header>
 
 <ServerStatus />
@@ -42,11 +49,22 @@
 </main>
 
 <footer>
-	<p>Recordings are analysed and never stored.</p>
+	<div class="bar">
+		<span>Made by {TEAM} · {YEAR}</span>
+		<span>Recordings are analysed and never stored.</span>
+	</div>
 </footer>
 
 <style>
-	header,
+	header {
+		border-bottom: 1px solid var(--hairline);
+	}
+
+	footer {
+		border-top: 1px solid var(--hairline);
+	}
+
+	.bar,
 	main {
 		width: 100%;
 		max-width: var(--page-width);
@@ -54,13 +72,15 @@
 		padding-inline: 1.25rem;
 	}
 
-	header {
+	.bar {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: space-between;
 		align-items: baseline;
 		gap: 0.5rem 1.5rem;
 		padding-block: 1.25rem;
+		font-size: 0.95rem;
+		color: var(--text-secondary);
 	}
 
 	.home {
@@ -71,15 +91,17 @@
 
 	nav {
 		display: flex;
-		gap: 1.25rem;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.25rem;
 	}
 
-	nav a {
+	/* :global reaches the link inside ExternalLink too. */
+	nav :global(a) {
 		color: var(--text-secondary);
 		text-decoration: none;
 	}
 
-	nav a:hover,
+	nav :global(a:hover),
 	nav a[aria-current='page'] {
 		color: var(--text);
 	}
@@ -92,18 +114,6 @@
 
 	main {
 		flex: 1; /* keeps the footer at the bottom of a short page */
-		padding-block: 1.5rem 4rem;
-	}
-
-	footer {
-		padding: 1.5rem 1.25rem;
-		border-top: 1px solid var(--hairline);
-		font-size: 0.85rem;
-		color: var(--text-secondary);
-		text-align: center;
-	}
-
-	footer p {
-		margin: 0;
+		padding-block: 2rem 4rem;
 	}
 </style>
