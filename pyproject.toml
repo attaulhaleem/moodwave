@@ -19,6 +19,24 @@ dev = [
     "ruff>=0.17.6",
 ]
 
+# The torch build for each OS. macOS has no entry, so it gets PyPI's, which uses the Mac GPU.
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu132", marker = "sys_platform == 'win32'" },  # Windows: NVIDIA GPU, CUDA 13.2
+    { index = "pytorch-cpu", marker = "sys_platform == 'linux'" },  # Render and CI: no GPU, so skip PyPI's ~3 GB of CUDA
+]
+
+# PyTorch's own indexes, used only by torch above; everything else comes from PyPI.
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
 [tool.ruff]
 # Where our own packages live, so imports of them are grouped separately.
 src = ["backend/src", "core/src"]
