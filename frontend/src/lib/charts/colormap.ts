@@ -1,13 +1,18 @@
-// Spectrogram colours: a ramp from quiet to loud, read from the page's CSS (--ramp-0 to --ramp-5)
-// so the colours live in one place.
+// Colours for spectrograms and heatmaps: a ramp from low to high, read from the page's CSS
+// (--ramp-0 to --ramp-5) so the colours live in one place.
 
-const RAMP_STEPS = 6;
+export const RAMP_STEPS = 6;
 const TABLE_SIZE = 256;
 
 type Rgb = [number, number, number];
 
 /** A range of values to colour: `low` and below get the quietest colour, `high` and above the loudest. */
 export type Range = { low: number; high: number };
+
+/** Which of the ramp's colours, from 0 (lightest) to 5 (darkest), a level from 0 to 1 is nearest. */
+export function rampStep(level: number): number {
+	return Math.round(Math.min(1, Math.max(0, level)) * (RAMP_STEPS - 1));
+}
 
 /** The ramp blended into 256 colours, red, green and blue in turn, for fast drawing. */
 export function colourTable(element: Element): Uint8ClampedArray {

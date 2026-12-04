@@ -56,6 +56,7 @@
 			<div class="uar">
 				<span>UAR</span>
 				<ScoreBar value={model.uar} chance={chanceOf(model)} colour={style.colour} />
+				<span class="value">{percent(model.uar)}</span>
 			</div>
 			<p class="note">The dashed line is guessing: {percent(chanceOf(model))}.</p>
 		{/if}
@@ -95,9 +96,14 @@
 
 	.uar {
 		display: grid;
-		grid-template-columns: 3rem 1fr;
+		grid-template-columns: 3rem 1fr 3rem;
+		gap: 0.5rem;
 		align-items: center;
 		max-width: 28rem;
 		font-size: 0.85rem;
+	}
+
+	.value {
+		font-variant-numeric: tabular-nums;
 	}
 </style>

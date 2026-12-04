@@ -1,0 +1,136 @@
+<script lang="ts">
+	import type { Model } from '#lib/api.ts';
+	import Marker from '#lib/charts/Marker.svelte';
+	import ScoreBar from '#lib/charts/ScoreBar.svelte';
+	import { percent } from '#lib/format.ts';
+	import { languageName, languagesOf, modelsFor } from '#lib/languages.ts';
+	import { chanceOf } from '#lib/metrics.ts';
+	import { styleOf } from '#lib/models.svelte.ts';
+
+	type Props = {
+		models: Model[];
+		selected: string; // the id of the model shown in detail
+		onselect: (id: string) => void; // a click on a model's name picks it
+	};
+	let { models, selected, onselect }: Props = $props();
+
+	const TICKS = [0, 0.5, 1];
+
+	// One group per language, best model first; a model with several languages is in each.
+	let groups = $derived(
+		languagesOf(models).map((code) => ({
+			code,
+			models: [...modelsFor(models, code)].sort((a, b) => (b.uar ?? -1) - (a.uar ?? -1))
+		}))
+	);
+</script>
+
+<figure>
+	<figcaption>UAR by language</figcaption>
+	<div class="chart">
+		<span></span>
+		<div class="axis" aria-hidden="true">
+			{#each TICKS as tick (tick)}
+				<span style:left="{tick * 100}%">{percent(tick)}</span>
+			{/each}
+		</div>
+		<span></span>
+
+		{#each groups as group (group.code)}
+			<h3>{languageName(group.code)}</h3>
+			{#each group.models as model (model.id)}
+				<button
+					class="name"
+					aria-pressed={model.id === selected}
+					onclick={() => onselect(model.id)}
+				>
+					<Marker style={styleOf(model.id)} />
+					{model.display_name}
+				</button>
+				{#if model.uar === undefined}
+					<span class="missing">no test results yet</span>
+					<span class="value">–</span>
+				{:else}
+					<ScoreBar
+						value={model.uar}
+						chance={chanceOf(model)}
+						colour={styleOf(model.id).colour}
+					/>
+					<span class="value">{percent(model.uar)}</span>
+				{/if}
+			{/each}
+		{/each}
+	</div>
+</figure>
+
+<style>
+	figure {
+		margin: 0;
+	}
+
+	figcaption {
+		font-size: 0.85rem;
+		margin-bottom: 0.25rem;
+	}
+
+	.chart {
+		display: grid;
+		grid-template-columns: minmax(0, 15rem) 1fr 3rem;
+		align-items: center;
+		gap: 0.5rem 0.75rem;
+	}
+
+	.axis {
+		position: relative;
+		height: 1rem;
+		font-size: 0.75rem;
+		color: var(--text-secondary);
+	}
+
+	.axis span {
+		position: absolute;
+		transform: translateX(-50%);
+	}
+
+	.axis span:first-child {
+		transform: none;
+	}
+
+	.axis span:last-child {
+		transform: translateX(-100%);
+	}
+
+	h3 {
+		grid-column: 1 / -1;
+		margin: 0.75rem 0 0;
+		font-size: 0.85rem;
+		font-weight: normal;
+		color: var(--text-secondary);
+	}
+
+	.name {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-width: 0;
+		padding: 0.25rem 0;
+		border: none;
+		background: none;
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	.name[aria-pressed='true'] {
+		font-weight: 600;
+	}
+
+	.missing {
+		font-size: 0.85rem;
+		color: var(--text-secondary);
+	}
+
+	.value {
+		font-variant-numeric: tabular-nums;
+	}
+</style>
