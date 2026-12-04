@@ -5,6 +5,7 @@
 	import '../app.css';
 	import logo from '#lib/assets/logo.svg';
 	import ExternalLink from '#lib/components/ExternalLink.svelte';
+	import GitHubMark from '#lib/components/GitHubMark.svelte';
 	import ServerStatus from '#lib/components/ServerStatus.svelte';
 	import Team from '#lib/components/Team.svelte';
 	import { loadModels } from '#lib/models.svelte.ts';
@@ -40,7 +41,7 @@
 			<a href={resolve('/')} aria-current={current('/')}>Demo</a>
 			<a href={resolve('/evaluation')} aria-current={current('/evaluation')}>Evaluation</a>
 			<a href={resolve('/about')} aria-current={current('/about')}>About</a>
-			<ExternalLink href={REPO_URL}>GitHub</ExternalLink>
+			<ExternalLink href={REPO_URL}><GitHubMark />GitHub</ExternalLink>
 		</nav>
 	</div>
 </header>
