@@ -55,7 +55,7 @@ write_manifest(
     training="scratch",  # or "transfer"
     accuracy=0.64,
     macro_f1=0.60,
-    confusion=confusion_matrix(y_true, y_pred).tolist(),  # sklearn.metrics, on output indices
+    confusion=confusion_matrix(y_true, y_pred).tolist(),  # from sklearn.metrics
     evaluation="Speaker-independent: 4 held-out actors.",
     test_speakers=4,
 )
