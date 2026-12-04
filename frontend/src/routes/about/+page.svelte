@@ -74,10 +74,6 @@
 			<li><strong>{step.name}.</strong> {step.text}</li>
 		{/each}
 	</ol>
-	<p class="note">
-		The tape and the pitch and loudness charts are drawn in your browser, for you to look at.
-		The spectrogram under Details is exactly what the models were given.
-	</p>
 </section>
 
 <section aria-labelledby="models">
@@ -111,8 +107,9 @@
 			each round holds a few speakers back, and every speaker is held back once.
 		</li>
 		<li>
-			The main score is UAR, the average of each emotion's hit rate, set against what guessing
-			would get. <a href={resolve('/evaluation')}>See the results</a>
+			The main score is UAR, unweighted average recall: the average of each emotion's hit
+			rate, set against what guessing would get.
+			<a href={resolve('/evaluation')}>See the results</a>
 		</li>
 	</ul>
 </section>
@@ -135,18 +132,6 @@
 	</table>
 </section>
 
-<section aria-labelledby="privacy">
-	<h2 id="privacy">Privacy and fair use</h2>
-	<ul>
-		<li>Your recording is sent to the server, analysed in memory and never stored.</li>
-		<li>Ask before you record someone else.</li>
-		<li>
-			The models guess from short, acted clips. Don't use them to judge how a real person
-			feels, and never to make decisions about people.
-		</li>
-	</ul>
-</section>
-
 <section aria-labelledby="limits">
 	<h2 id="limits">Limits</h2>
 	<ul>
@@ -157,7 +142,19 @@
 		</li>
 		<li>Each model knows only the emotions and languages it was trained on.</li>
 		<li>Only 3 s are analysed: the middle of what you said.</li>
-		<li>The free server sleeps when nobody uses it, so the first visit can take a minute.</li>
+		<li>The server sleeps when nobody uses it, so the first visit can take a minute.</li>
+	</ul>
+</section>
+
+<section aria-labelledby="privacy">
+	<h2 id="privacy">Privacy and fair use</h2>
+	<ul>
+		<li>Your recording is sent to the server, analysed in memory and never stored.</li>
+		<li>Ask before you record someone else.</li>
+		<li>
+			The models guess from short, acted clips. Don't use them to judge how a real person
+			feels, and never to make decisions about people.
+		</li>
 	</ul>
 </section>
 

@@ -181,10 +181,10 @@ Each is shown next to the control it concerns.
 
 - **Pipeline:** the steps above, then one numbered line on each.
 - **The models:** the server's models, grouped by training: from scratch, transfer learning, other.
-- **Honest testing:** no speaker is in both the training and the test data.
+- **Honest testing:** no speaker is in both the training and the test data. UAR (unweighted average recall) is named in full.
 - **Emotion cues:** a table of each emotion and how the voice tends to change.
-- **Privacy and fair use:** audio is analysed in memory and never stored; ask before recording someone; never use the models to make decisions about people.
 - **Limits:** acted speech, microphones and rooms, accents; the server sleeps when idle.
+- **Privacy and fair use:** audio is analysed in memory and never stored; ask before recording someone; never use the models to make decisions about people.
 - **Team:** who made it and when, and a link to the code on GitHub.
 
 ## Components
