@@ -54,9 +54,13 @@ function blend(stops: Rgb[], level: number): Rgb {
 	return [0, 1, 2].map((c) => Math.round(from[c] + (to[c] - from[c]) * mix)) as Rgb;
 }
 
-/** '#1b64be' as [27, 100, 190]. A missing colour shows as mid grey, so it is easy to spot. */
-function parseHex(hex: string): Rgb {
-	const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex.trim());
-	if (!match) return [128, 128, 128];
-	return [1, 2, 3].map((group) => parseInt(match[group], 16)) as Rgb;
+/**
+ * '#1b64be' as [27, 100, 190]; short forms like '#fff', which the production build makes, too.
+ * A missing colour shows as mid grey, so it is easy to spot.
+ */
+export function parseHex(hex: string): Rgb {
+	let digits = hex.trim().replace(/^#/, '');
+	if (/^[0-9a-f]{3}$/i.test(digits)) digits = [...digits].map((digit) => digit + digit).join('');
+	if (!/^[0-9a-f]{6}$/i.test(digits)) return [128, 128, 128];
+	return [0, 2, 4].map((i) => parseInt(digits.slice(i, i + 2), 16)) as Rgb;
 }

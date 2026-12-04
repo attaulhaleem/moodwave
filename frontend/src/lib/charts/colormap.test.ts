@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rampStep } from '#lib/charts/colormap.ts';
+import { parseHex, rampStep } from '#lib/charts/colormap.ts';
 
 describe('rampStep', () => {
 	it('picks the nearest of the six colours', () => {
@@ -8,5 +8,19 @@ describe('rampStep', () => {
 
 	it('keeps levels outside 0 to 1 at the ends', () => {
 		expect([-0.5, 1.5].map(rampStep)).toEqual([0, 5]);
+	});
+});
+
+describe('parseHex', () => {
+	it('reads a colour in six digits', () => {
+		expect(parseHex(' #1b64be')).toEqual([27, 100, 190]);
+	});
+
+	it('reads the short form the production build turns #ffffff into', () => {
+		expect(parseHex('#fff')).toEqual([255, 255, 255]);
+	});
+
+	it('shows a missing colour as mid grey', () => {
+		expect(parseHex('')).toEqual([128, 128, 128]);
 	});
 });
