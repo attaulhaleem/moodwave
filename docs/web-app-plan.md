@@ -37,7 +37,7 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 ```
 
 - The header and footer are the same bar. The header stays at the top as the page scrolls.
-- The logo, a speech bubble with a smile, is also the favicon. It and the title link home; the current page is underlined.
+- The logo, a round speech bubble with a smiling face, is also the favicon. It and the title link home; the current page is underlined.
 - External links (GitHub, and a team member's website in the footer and on About) open in a new tab, marked ↗.
 - Pages are prerendered static HTML. `GET /models` runs once per visit, and the pages share it.
 - While it is pending, one quiet line under the header says "Waking up the server… up to a minute". If it fails: "Can't reach the server. **Retry**".
