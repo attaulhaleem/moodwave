@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import '../app.css';
-	import favicon from '#lib/assets/favicon.svg';
+	import logo from '#lib/assets/logo.svg';
 	import ExternalLink from '#lib/components/ExternalLink.svelte';
 	import ServerStatus from '#lib/components/ServerStatus.svelte';
 	import { loadModels } from '#lib/models.svelte.ts';
@@ -24,14 +24,17 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" href={logo} />
 </svelte:head>
 
 <!-- The header and footer are the same bar: a name on the left, links or a note on the right.
      The header stays at the top while the page scrolls. -->
 <header>
 	<div class="bar">
-		<a class="home" href={resolve('/')}>Voice Emotion Recognition</a>
+		<a class="home" href={resolve('/')}>
+			<img src={logo} alt="" width="28" height="28" />
+			Voice Emotion Recognition
+		</a>
 		<nav>
 			<a href={resolve('/')} aria-current={current('/')}>Demo</a>
 			<a href={resolve('/evaluation')} aria-current={current('/evaluation')}>Evaluation</a>
@@ -79,7 +82,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: space-between;
-		align-items: baseline;
+		align-items: center;
 		gap: 0.5rem 1.5rem;
 		padding-block: clamp(0.75rem, 2.5vw, 1.25rem); /* thinner on phones, where it wraps */
 		font-size: 0.95rem;
@@ -87,6 +90,9 @@
 	}
 
 	.home {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
 		color: var(--text);
 		font-weight: 600;
 		text-decoration: none;
