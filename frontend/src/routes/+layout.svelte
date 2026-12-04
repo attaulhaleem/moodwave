@@ -4,13 +4,12 @@
 	import { page } from '$app/state';
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
+	import { REPO_URL } from '#lib/links.ts';
 	import { loadModels } from '#lib/models.svelte.ts';
 	import ServerStatus from '#lib/components/ServerStatus.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
-
-	const REPO_URL = 'https://github.com/attaulhaleem/voice-emotion-recognition';
 
 	/** 'page' on the link to the page being shown, so screen readers announce it. */
 	function current(routeId: string): 'page' | undefined {
@@ -32,7 +31,7 @@
 	<nav>
 		<a href={resolve('/evaluation')} aria-current={current('/evaluation')}>Evaluation</a>
 		<a href={resolve('/how-it-works')} aria-current={current('/how-it-works')}>How it works</a>
-		<a href={REPO_URL}>GitHub</a>
+		<a href={REPO_URL} rel="external">GitHub</a>
 	</nav>
 </header>
 
