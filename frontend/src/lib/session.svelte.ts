@@ -1,5 +1,6 @@
 import { predict, type Model, type Prediction } from '#lib/api.ts';
 import { MAX_SECONDS, startRecording, type Recording } from '#lib/audio/microphone.ts';
+import type { Sound } from '#lib/audio/sound.ts';
 import { modelsFor } from '#lib/languages.ts';
 
 /** Where the visitor is: about to record, recording, waiting for the models, or reading results. */
@@ -21,8 +22,8 @@ class Session {
 	language = $state('');
 	/** The models to ask, by id. */
 	modelIds: string[] = $state([]);
-	/** Seconds recorded so far. */
-	seconds = $state(0);
+	/** The sound on the tape: growing while recording, then the take's. */
+	sound: Sound | null = $state.raw(null);
 	take: Take | null = $state.raw(null);
 	// Raw: always replaced whole, so Svelte needn't watch each of the spectrogram's numbers.
 	predictions: Prediction[] = $state.raw([]);
@@ -48,7 +49,6 @@ class Session {
 		const before = this.phase;
 		this.phase = 'starting'; // the browser may be asking for permission
 		this.error = '';
-		this.seconds = 0;
 		try {
 			this.#recording = await startRecording((seconds) => this.#progress(seconds));
 		} catch (error) {
@@ -57,6 +57,7 @@ class Session {
 			return;
 		}
 		this.#forgetTake();
+		this.sound = this.#recording.sound;
 		this.warning = processingWarning(this.#recording.processingLeftOn);
 		this.phase = 'recording';
 	}
@@ -104,7 +105,6 @@ class Session {
 	}
 
 	#progress(seconds: number): void {
-		this.seconds = seconds;
 		if (seconds >= MAX_SECONDS) void this.stop();
 	}
 
@@ -112,6 +112,7 @@ class Session {
 		// Free the old file's address before it is replaced.
 		if (this.take) URL.revokeObjectURL(this.take.url);
 		this.take = null;
+		this.sound = null;
 		this.predictions = [];
 		this.analysedIds = [];
 	}

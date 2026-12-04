@@ -3,6 +3,7 @@
 	import ModelSettings from '#lib/components/ModelSettings.svelte';
 	import RecordButton from '#lib/components/RecordButton.svelte';
 	import Results from '#lib/components/Results.svelte';
+	import SentencePrompt from '#lib/components/SentencePrompt.svelte';
 	import { languagesOf, preferredLanguage } from '#lib/languages.ts';
 	import { server } from '#lib/models.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
@@ -39,13 +40,16 @@
 	{#if server.status === 'ready' && models.length === 0}
 		<p>The server has no models loaded.</p>
 	{:else if server.status === 'ready'}
+		<!-- Once there is a take, the intro makes way for it. -->
 		{#if !session.take}
 			<p>Say one short sentence with feeling, about {speechSeconds} seconds.</p>
+			<SentencePrompt language={session.language} />
 		{/if}
 
 		<RecordButton
 			phase={session.phase}
-			seconds={session.seconds}
+			sound={session.sound}
+			again={session.take !== null}
 			disabled={noModelChosen}
 			onrecord={() => session.record()}
 			onstop={() => session.stop()}

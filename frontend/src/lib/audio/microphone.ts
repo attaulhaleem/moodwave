@@ -1,10 +1,13 @@
 import captureWorkletUrl from './capture-worklet.ts?worker&url';
+import { mixToMono, Sound } from './sound.ts';
 import { encodeWav } from './wav.ts';
 
 /** The longest recording: the backend refuses anything longer. */
 export const MAX_SECONDS = 10;
 
 export type Recording = {
+	/** The sound so far, mixed to mono, for showing it live. */
+	sound: Sound;
 	/** Processing the browser kept on although asked not to, e.g. ['noise suppression']. */
 	processingLeftOn: string[];
 	/** Stop recording, turn the microphone off, and return the sound as a WAV file. */
@@ -26,12 +29,14 @@ export async function startRecording(onProgress: (seconds: number) => void): Pro
 	const maxFrames = MAX_SECONDS * context.sampleRate;
 	const blocks: Float32Array[][] = []; // each block: one array per channel
 	let frameCount = 0;
+	const sound = Sound.empty(context.sampleRate, MAX_SECONDS);
 
 	function collect(block: Float32Array[]): void {
 		if (frameCount >= maxFrames) return;
 		// Cut the last block, so the recording ends at exactly MAX_SECONDS.
 		const kept = block.map((samples) => samples.subarray(0, maxFrames - frameCount));
 		blocks.push(kept);
+		sound.append(mixToMono(kept));
 		frameCount += kept[0].length;
 		onProgress(frameCount / context.sampleRate);
 	}
@@ -57,6 +62,7 @@ export async function startRecording(onProgress: (seconds: number) => void): Pro
 	}
 
 	return {
+		sound,
 		processingLeftOn: processingLeftOn(settings),
 		stop: async () => {
 			await release();
