@@ -43,52 +43,59 @@
 	<title>Voice Emotion Recognition</title>
 </svelte:head>
 
-<section aria-label="Record">
+<!-- Once there is a take, this section shrinks to a row, so the take and verdict fit below. -->
+<section class="recorder" class:compact={session.take !== null} aria-label="Record">
 	<h1>How do you sound?</h1>
 
 	<!-- While the server is waking up, or can't be reached, the layout says so. -->
 	{#if server.status === 'ready' && models.length === 0}
 		<p>The server has no models loaded.</p>
 	{:else if server.status === 'ready'}
-		<!-- Once there is a take, the intro makes way for it. -->
 		{#if !session.take}
-			<p>Say one short sentence with feeling, about {speechSeconds} seconds.</p>
-			<SentencePrompt language={session.language} />
+			<div class="intro">
+				<p>Say one short sentence with feeling, about {speechSeconds} seconds.</p>
+				<SentencePrompt language={session.language} />
+			</div>
 		{/if}
 
-		<RecordButton
-			phase={session.phase}
-			sound={session.sound}
-			again={session.take !== null}
-			disabled={noModelChosen}
-			onrecord={() => session.record()}
-			onstop={() => session.stop()}
-		/>
-		<UploadButton disabled={!canStart} onfile={(file: File) => session.upload(file)} />
+		<div class="controls">
+			<RecordButton
+				phase={session.phase}
+				sound={session.sound}
+				again={session.take !== null}
+				disabled={noModelChosen}
+				onrecord={() => session.record()}
+				onstop={() => session.stop()}
+			/>
+			<UploadButton disabled={!canStart} onfile={(file: File) => session.upload(file)} />
+		</div>
 		<FileDrop disabled={!canStart} onfile={(file: File) => session.upload(file)} />
 
-		{#if session.error}
-			<p role="alert">{session.error}</p>
-		{/if}
-		{#if session.warning}
-			<p>{session.warning}</p>
-		{/if}
-		<p>Your voice is sent to the server, analysed and never stored.</p>
-
-		<ModelSettings
-			{models}
-			language={session.language}
-			bind:modelIds={session.modelIds}
-			onlanguage={(language: string) => session.chooseLanguage(language, models)}
-		/>
-		{#if noModelChosen}
-			<p>Choose at least one model to record.</p>
-		{/if}
+		<div class="options">
+			{#if session.error}
+				<p class="error" role="alert">{session.error}</p>
+			{/if}
+			{#if session.warning}
+				<p>{session.warning}</p>
+			{/if}
+			{#if !session.take}
+				<p>Your voice is sent to the server, analysed and never stored.</p>
+			{/if}
+			<ModelSettings
+				{models}
+				language={session.language}
+				bind:modelIds={session.modelIds}
+				onlanguage={(language: string) => session.chooseLanguage(language, models)}
+			/>
+			{#if noModelChosen}
+				<p class="error">Choose at least one model to record.</p>
+			{/if}
+		</div>
 	{/if}
 </section>
 
 {#if session.sound}
-	<section aria-label="Your take">
+	<section class="take" aria-label="Your take">
 		<!-- Plays back exactly the file that was sent for analysis. -->
 		<TakePlayer
 			sound={session.sound}
@@ -97,16 +104,16 @@
 			url={session.take?.url ?? null}
 		/>
 		{#if canAnalyseAgain}
-			<button onclick={() => session.analyse()}>Analyse again</button>
+			<button class="again" onclick={() => session.analyse()}>Analyse again</button>
 		{/if}
 	</section>
 {/if}
 
-<section aria-label="Results">
+<section class="results" aria-label="Results">
 	<!-- Read out by screen readers whenever it changes. -->
 	<div aria-live="polite">
 		{#if session.phase === 'analysing'}
-			<p>Listening…</p>
+			<p class="listening">Listening…</p>
 		{:else if hasResults}
 			<Verdict predictions={session.predictions} />
 		{/if}
@@ -119,3 +126,80 @@
 		{/if}
 	{/if}
 </section>
+
+<style>
+	.recorder {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1.5rem;
+		padding-top: 1.5rem;
+		text-align: center;
+	}
+
+	.recorder h1 {
+		margin: 0;
+		font-size: clamp(2rem, 7vw, 2.5rem);
+	}
+
+	.intro p {
+		margin: 0.25rem 0;
+	}
+
+	.controls {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1rem;
+	}
+
+	.options {
+		font-size: 0.9rem;
+		color: var(--text-secondary);
+	}
+
+	.options p {
+		margin: 0 0 0.5rem;
+	}
+
+	/* After a take: the title and controls side by side, wrapping on a narrow screen. */
+	.compact {
+		flex-direction: row;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 1rem 2rem;
+		padding-top: 0;
+		text-align: left;
+	}
+
+	.compact h1 {
+		font-size: 1.75rem;
+	}
+
+	.compact .controls {
+		flex-direction: row;
+		flex-wrap: wrap;
+		gap: 1rem 2rem;
+	}
+
+	.compact .options {
+		flex-basis: 100%;
+	}
+
+	.take {
+		margin-top: 1.5rem;
+	}
+
+	.again {
+		margin-top: 0.75rem;
+	}
+
+	.results {
+		margin-top: 2rem;
+	}
+
+	.listening {
+		font-size: 1.25rem;
+		color: var(--text-secondary);
+	}
+</style>

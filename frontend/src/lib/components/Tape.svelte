@@ -136,9 +136,14 @@
 		background: var(--text);
 	}
 
+	/* Drawn over the sound, on a pale backdrop so they stay readable. */
 	.frequency {
 		position: absolute;
 		left: 0.25rem;
+		padding: 0 0.2rem;
+		border-radius: 2px;
+		background: color-mix(in srgb, var(--surface) 80%, transparent);
+		line-height: 1.3;
 		transform: translateY(50%);
 		font-size: 0.7rem;
 		color: var(--text-secondary);

@@ -33,7 +33,7 @@
 </script>
 
 <details>
-	<summary>{summary} · change</summary>
+	<summary>{summary} · <span class="change">change</span></summary>
 
 	<fieldset>
 		<legend>Language you'll speak</legend>
@@ -61,3 +61,51 @@
 		{/each}
 	</fieldset>
 </details>
+
+<style>
+	/* Sized to its summary line; the open panel reads left to right whatever the page's alignment. */
+	details {
+		display: inline-block;
+		max-width: 100%;
+		text-align: left;
+	}
+
+	summary {
+		list-style: none; /* "change" says it opens; no triangle needed */
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.change {
+		color: var(--accent);
+		text-decoration: underline;
+		text-underline-offset: 0.15em;
+	}
+
+	fieldset {
+		margin: 0.75rem 0 0;
+		padding: 0.5rem 1rem 0.75rem;
+		border: 1px solid var(--hairline);
+		border-radius: 0.5rem;
+		color: var(--text);
+	}
+
+	legend {
+		padding: 0 0.25rem;
+		font-size: 0.85rem;
+		color: var(--text-secondary);
+	}
+
+	label {
+		display: block;
+		padding: 0.15rem 0;
+	}
+
+	small {
+		display: block;
+		margin-left: 1.6rem;
+		color: var(--text-secondary);
+	}
+</style>

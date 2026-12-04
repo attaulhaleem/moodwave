@@ -24,9 +24,15 @@
 </p>
 
 <style>
+	.upload {
+		margin: 0;
+	}
+
 	label {
+		color: var(--accent);
 		cursor: pointer;
 		text-decoration: underline;
+		text-underline-offset: 0.15em;
 	}
 
 	label:focus-within {

@@ -71,7 +71,7 @@
 		padding: 0.4rem 0.75rem 0.4rem 0;
 		border-bottom: 1px solid var(--hairline);
 		text-align: left;
-		white-space: nowrap;
+		vertical-align: top;
 	}
 
 	thead th {
@@ -84,6 +84,12 @@
 	.number {
 		text-align: right;
 		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	th:last-child,
+	td:last-child {
+		padding-right: 0;
 	}
 
 	button {

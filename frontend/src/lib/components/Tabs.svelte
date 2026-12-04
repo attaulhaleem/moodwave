@@ -60,6 +60,7 @@
 		padding: 0.5rem 0.75rem;
 		border: none;
 		border-bottom: 2px solid transparent;
+		border-radius: 0;
 		background: none;
 		color: var(--text-secondary);
 		font: inherit;

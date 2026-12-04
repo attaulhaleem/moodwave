@@ -1,10 +1,17 @@
-/* Colours shared by the whole site. Components use these names, never raw colours. */
+/* Colours and sizes shared by the whole site. Components use these names, never raw values. */
 :root {
+	color-scheme: light; /* the chart colours are checked against a white page only */
+
+	--page-width: 48rem;
+
 	--surface: #ffffff;
 	--text: #191919;
 	--text-secondary: #666666;
 	--hairline: #e7e7e7;
 	--axis: #c2c2c2;
+	--accent: #1b64be; /* links and keyboard focus */
+	--record: #e5484d; /* the record dot */
+	--error: #b42318;
 
 	/* Spectrograms: one blue ramp, from the surface (silence) to dark blue (loud). */
 	--ramp-0: #ffffff;
@@ -23,6 +30,89 @@
 	--series-6: #008a17;
 	--series-7: #6a4ce2;
 	--series-8: #ec4647;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	margin: 0;
+	font-family:
+		system-ui,
+		-apple-system,
+		'Segoe UI',
+		Roboto,
+		sans-serif;
+	line-height: 1.5;
+	color: var(--text);
+	background: var(--surface);
+}
+
+h1,
+h2,
+h3 {
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+}
+
+h1 {
+	margin: 0 0 0.5rem;
+	font-size: 2.25rem;
+}
+
+h2 {
+	margin: 2.5rem 0 0.75rem;
+	font-size: 1.4rem;
+}
+
+h3 {
+	margin: 1.5rem 0 0.5rem;
+	font-size: 1.05rem;
+}
+
+a {
+	color: var(--accent);
+	text-underline-offset: 0.15em;
+}
+
+/* A plain button is a quiet pill. :where() keeps these rules weaker than any component's own. */
+:where(button) {
+	padding: 0.3rem 0.9rem;
+	border: 1px solid var(--axis);
+	border-radius: 999px;
+	background: var(--surface);
+	color: var(--text);
+	font: inherit;
+	cursor: pointer;
+}
+
+:where(button:hover:not(:disabled)) {
+	border-color: var(--text-secondary);
+}
+
+:where(button:disabled) {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+summary {
+	cursor: pointer;
+}
+
+/* A message about something that went wrong. */
+.error {
+	color: var(--error);
 }
 
 /* Hidden from sight but not from screen readers or the keyboard. */

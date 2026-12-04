@@ -27,7 +27,7 @@
 </svelte:head>
 
 <header>
-	<a href={resolve('/')}>Voice Emotion Recognition</a>
+	<a class="home" href={resolve('/')}>Voice Emotion Recognition</a>
 	<nav>
 		<a href={resolve('/evaluation')} aria-current={current('/evaluation')}>Evaluation</a>
 		<a href={resolve('/how-it-works')} aria-current={current('/how-it-works')}>How it works</a>
@@ -44,3 +44,66 @@
 <footer>
 	<p>Recordings are analysed and never stored.</p>
 </footer>
+
+<style>
+	header,
+	main {
+		width: 100%;
+		max-width: var(--page-width);
+		margin: 0 auto;
+		padding-inline: 1.25rem;
+	}
+
+	header {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.5rem 1.5rem;
+		padding-block: 1.25rem;
+	}
+
+	.home {
+		color: var(--text);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	nav {
+		display: flex;
+		gap: 1.25rem;
+	}
+
+	nav a {
+		color: var(--text-secondary);
+		text-decoration: none;
+	}
+
+	nav a:hover,
+	nav a[aria-current='page'] {
+		color: var(--text);
+	}
+
+	nav a[aria-current='page'] {
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.4em;
+	}
+
+	main {
+		flex: 1; /* keeps the footer at the bottom of a short page */
+		padding-block: 1.5rem 4rem;
+	}
+
+	footer {
+		padding: 1.5rem 1.25rem;
+		border-top: 1px solid var(--hairline);
+		font-size: 0.85rem;
+		color: var(--text-secondary);
+		text-align: center;
+	}
+
+	footer p {
+		margin: 0;
+	}
+</style>

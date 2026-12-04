@@ -13,3 +13,15 @@
 	Try: <q>{sentence}</q>
 	<button type="button" onclick={() => index++}>Another</button>
 </p>
+
+<style>
+	q {
+		font-weight: 600;
+	}
+
+	button {
+		margin-left: 0.25rem;
+		padding: 0.1rem 0.6rem;
+		font-size: 0.85rem;
+	}
+</style>

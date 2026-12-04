@@ -58,7 +58,8 @@
 
 <svelte:window {onkeydown} />
 
-<div class="record">
+<!-- Once there is a take, the button makes room for it: smaller, with its label beside it. -->
+<div class="record" class:compact={again}>
 	<button
 		type="button"
 		class:recording
@@ -87,20 +88,33 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.5rem;
+		gap: 1.5rem; /* room for the ring at its largest */
+	}
+
+	.compact {
+		flex-direction: row;
+		gap: 1.25rem;
 	}
 
 	button {
 		position: relative;
-		width: 5rem;
-		height: 5rem;
+		width: 5.5rem;
+		height: 5.5rem;
+		padding: 0;
+		border: 1px solid var(--axis);
 		border-radius: 50%;
-		cursor: pointer;
+		background: var(--surface);
+		box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
+		color: var(--record);
 	}
 
-	button:disabled {
-		cursor: not-allowed;
-		opacity: 0.5;
+	.compact button {
+		width: 3.5rem;
+		height: 3.5rem;
+	}
+
+	button:hover:not(:disabled) {
+		box-shadow: 0 2px 10px rgb(0 0 0 / 0.18);
 	}
 
 	.dot {
@@ -110,23 +124,33 @@
 		background: currentColor;
 	}
 
-	/* Stop is a square. */
+	/* Stop is a dark square. */
+	.recording {
+		color: var(--text);
+	}
+
 	.recording .dot {
 		inset: 34%;
 		border-radius: 12%;
 	}
 
-	/* The ring grows with the voice: from the button's edge to half its size again. */
+	/* The ring grows with the voice: from the button's edge to 1.4 times its size. */
 	.ring {
 		position: absolute;
 		inset: -4px;
 		border-radius: 50%;
-		border: 2px solid currentColor;
+		border: 2px solid var(--record);
 		opacity: 0;
-		transform: scale(calc(1 + var(--loudness) * 0.5));
+		transform: scale(calc(1 + var(--loudness) * 0.4));
 	}
 
 	.recording .ring {
 		opacity: 0.6;
+	}
+
+	p {
+		margin: 0;
+		color: var(--text-secondary);
+		font-variant-numeric: tabular-nums;
 	}
 </style>

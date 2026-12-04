@@ -54,20 +54,21 @@
 </div>
 
 <style>
+	/* The button sits beside the tape, or above it on a narrow screen. */
 	.player {
 		display: flex;
-		align-items: flex-start;
+		flex-wrap: wrap;
+		align-items: center;
 		gap: 0.75rem;
 	}
 
 	.tape {
 		flex: 1;
-		min-width: 0;
+		min-width: min(100%, 20rem);
 	}
 
 	button {
 		flex: none;
-		margin-top: 2rem;
 		white-space: nowrap;
 	}
 </style>

@@ -113,7 +113,7 @@
 
 <style>
 	figure {
-		margin: 0;
+		margin: 1.75rem 0 0;
 	}
 
 	figcaption {

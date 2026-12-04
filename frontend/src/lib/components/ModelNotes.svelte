@@ -73,7 +73,11 @@
 
 <style>
 	article {
-		margin: 1.25rem 0;
+		margin: 1.5rem 0;
+	}
+
+	article p {
+		margin: 0.4rem 0;
 	}
 
 	h3 {
