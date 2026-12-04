@@ -52,7 +52,7 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 │                                                              │
 │                      How do you sound?                       │
 │     Say one short sentence with feeling, about 3 seconds.    │
-│                    Try sounding angry 😠                     │
+│                    Try sounding angry 😡                     │
 │          "I told you not to touch my things!"  ↻             │
 │                                                              │
 │                            ( ● )                             │
@@ -94,7 +94,7 @@ The intro shrinks to one line, so the button, tape and verdict fit on one screen
 │ │▓▓▒░[▓▓▓▒▒▓▓▓▒▓▓]░░                                ▶ 0:04 │ │
 │ └──────────────────────────────────────────────────────────┘ │
 │                                                              │
-│   😠 Anger                                                   │
+│   😡 Anger                                                   │
 │   All 3 models agree                                         │
 │                                                              │
 │   How the models heard you                                   │
