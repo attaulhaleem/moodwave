@@ -12,8 +12,8 @@
 </a>
 
 <style>
+	/* No margin before the arrow: a gap would break the link's underline. */
 	span[aria-hidden] {
-		margin-left: 0.1em;
 		font-size: 0.85em;
 	}
 </style>
