@@ -19,6 +19,17 @@ dev = [
     "ruff>=0.17.6",
 ]
 
+# PyTorch's CPU build on every OS: on macOS the same file as PyPI's (Mac GPU works), on Linux no ~3 GB of CUDA.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchaudio = { index = "pytorch-cpu" }  # every PyTorch package needs this line, so its build matches torch's
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true  # used only by the packages listed above; everything else comes from PyPI
+
 [tool.ruff]
 # Where our own packages live, so imports of them are grouped separately.
 src = ["backend/src", "core/src"]
