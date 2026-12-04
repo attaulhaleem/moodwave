@@ -6,8 +6,9 @@
 	import logo from '#lib/assets/logo.svg';
 	import ExternalLink from '#lib/components/ExternalLink.svelte';
 	import ServerStatus from '#lib/components/ServerStatus.svelte';
+	import Team from '#lib/components/Team.svelte';
 	import { loadModels } from '#lib/models.svelte.ts';
-	import { REPO_URL, TEAM, YEAR } from '#lib/site.ts';
+	import { REPO_URL, YEAR } from '#lib/site.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -52,7 +53,7 @@
 
 <footer>
 	<div class="bar">
-		<span>Made by {TEAM} · {YEAR}</span>
+		<span>Made by <Team /> · {YEAR}</span>
 		<span>Recordings are analysed and never stored.</span>
 	</div>
 </footer>
@@ -112,6 +113,15 @@
 
 	nav :global(a:hover),
 	nav a[aria-current='page'] {
+		color: var(--text);
+	}
+
+	/* A link in the footer's note keeps its underline but not the accent colour. */
+	footer :global(a) {
+		color: inherit;
+	}
+
+	footer :global(a:hover) {
 		color: var(--text);
 	}
 

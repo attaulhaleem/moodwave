@@ -36,8 +36,9 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- The header and footer are the same bar. The title links home; the current page is underlined.
-- External links (GitHub) open in a new tab, marked ↗.
+- The header and footer are the same bar. The header stays at the top as the page scrolls.
+- The logo, a speech bubble with a smile, is also the favicon. It and the title link home; the current page is underlined.
+- External links (GitHub, and a team member's website in the footer and on About) open in a new tab, marked ↗.
 - Pages are prerendered static HTML. `GET /models` runs once per visit, and the pages share it.
 - While it is pending, one quiet line under the header says "Waking up the server… up to a minute". If it fails: "Can't reach the server. **Retry**".
 
@@ -244,6 +245,6 @@ All on `feature/web-app`, one commit per step, one pull request. Every step is b
 12. How it works page.
 13. `window_s` in predictions, shown on the tape.
 14. Styling.
-15. Review: settings always shown, stacked bars, a face by the verdict; About replaces How it works; "Behind the verdict" sections replace the Look closer tabs; a sentence per emotion; a second dummy model, in German and English.
+15. Review: settings always shown, stacked bars, a face by the verdict; About replaces How it works; "Behind the verdict" sections replace the Look closer tabs; a sentence per emotion; a second dummy model, in German and English; a fixed header, a logo and a link to a team member's website.
 
 Nice-to-haves after that, if time allows.

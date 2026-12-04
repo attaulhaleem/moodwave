@@ -4,9 +4,10 @@
 	import Marker from '#lib/charts/Marker.svelte';
 	import { EMOTION_CUES } from '#lib/emotions.ts';
 	import ExternalLink from '#lib/components/ExternalLink.svelte';
+	import Team from '#lib/components/Team.svelte';
 	import { factsOf } from '#lib/modelFacts.ts';
 	import { server, styleOf } from '#lib/models.svelte.ts';
-	import { REPO_URL, TEAM, YEAR } from '#lib/site.ts';
+	import { REPO_URL, YEAR } from '#lib/site.ts';
 
 	// From the voice to the verdict: a short name for the figure, and what happens.
 	const STEPS = [
@@ -163,7 +164,7 @@
 <section aria-labelledby="team">
 	<h2 id="team">The team</h2>
 	<p>
-		A student project on speech emotion recognition, made by {TEAM} in {YEAR}. The source code
+		A student project on speech emotion recognition, made by <Team /> in {YEAR}. The source code
 		is on <ExternalLink href={REPO_URL}>GitHub</ExternalLink>.
 	</p>
 </section>
