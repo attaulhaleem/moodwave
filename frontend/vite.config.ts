@@ -2,6 +2,9 @@ import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
+// GitHub Pages serves the site from /voice-emotion-recognition/; elsewhere it's at the root.
+const base = process.env.GITHUB_PAGES ? '/voice-emotion-recognition' : '';
+
 export default defineConfig({
 	plugins: [
 		sveltekit({
@@ -10,7 +13,8 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			adapter: adapter(),
+			paths: { base }
 		})
 	]
 });
