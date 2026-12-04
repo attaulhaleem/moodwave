@@ -1,5 +1,8 @@
 import { PUBLIC_API_URL } from '$app/env/public';
 
+/** The largest file the server accepts, in bytes. */
+export const MAX_UPLOAD_BYTES = 5_000_000;
+
 /** A model, as GET /models describes it: its manifest plus its id. */
 export type Model = {
 	id: string;

@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
+	import FileDrop from '#lib/components/FileDrop.svelte';
 	import ModelSettings from '#lib/components/ModelSettings.svelte';
 	import RecordButton from '#lib/components/RecordButton.svelte';
 	import Results from '#lib/components/Results.svelte';
 	import SentencePrompt from '#lib/components/SentencePrompt.svelte';
-	import Tape from '#lib/components/Tape.svelte';
+	import TakePlayer from '#lib/components/TakePlayer.svelte';
+	import UploadButton from '#lib/components/UploadButton.svelte';
 	import { languagesOf, preferredLanguage } from '#lib/languages.ts';
 	import { server } from '#lib/models.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
@@ -13,6 +15,10 @@
 	// The models hear only this many seconds from the middle of a take.
 	let speechSeconds = $derived(Math.max(...models.map((model) => model.features.duration_s)));
 	let noModelChosen = $derived(session.modelIds.length === 0);
+	// A new take can start only between takes, and with a model to send it to.
+	let canStart = $derived(
+		!noModelChosen && (session.phase === 'ready' || session.phase === 'done')
+	);
 	// After a failed analysis, or a change of models, the same take can be analysed again.
 	let canAnalyseAgain = $derived(
 		session.phase === 'done' && (session.error !== '' || session.modelsChanged)
@@ -55,6 +61,8 @@
 			onrecord={() => session.record()}
 			onstop={() => session.stop()}
 		/>
+		<UploadButton disabled={!canStart} onfile={(file: File) => session.upload(file)} />
+		<FileDrop disabled={!canStart} onfile={(file: File) => session.upload(file)} />
 
 		{#if session.error}
 			<p role="alert">{session.error}</p>
@@ -77,13 +85,14 @@
 </section>
 
 {#if session.sound}
-	<Tape sound={session.sound} live={session.phase === 'recording'} enough={speechSeconds} />
-{/if}
-
-{#if session.take}
 	<section aria-label="Your take">
 		<!-- Plays back exactly the file that was sent for analysis. -->
-		<audio controls src={session.take.url}></audio>
+		<TakePlayer
+			sound={session.sound}
+			live={session.phase === 'recording'}
+			enough={speechSeconds}
+			url={session.take?.url ?? null}
+		/>
 		{#if canAnalyseAgain}
 			<button onclick={() => session.analyse()}>Analyse again</button>
 		{/if}

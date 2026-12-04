@@ -80,11 +80,12 @@ async function openMicrophone(): Promise<MediaStream> {
 		return await navigator.mediaDevices.getUserMedia({ audio });
 	} catch (error) {
 		if (error instanceof DOMException && error.name === 'NotAllowedError') {
-			const message = 'Microphone access is blocked. Allow it in the browser to record.';
+			const message =
+				'Microphone access is blocked. Allow it in the browser, or upload a file.';
 			throw new Error(message, { cause: error });
 		}
 		if (error instanceof DOMException && error.name === 'NotFoundError') {
-			throw new Error('No microphone was found.', { cause: error });
+			throw new Error('No microphone was found. Upload a file instead.', { cause: error });
 		}
 		throw error;
 	}

@@ -9,8 +9,9 @@
 		sound: Sound;
 		live: boolean; // still recording: draw the sound as it arrives
 		enough: number; // the seconds the models hear, marked on the tape
+		playhead?: number | null; // where playback is, in seconds
 	};
-	let { sound, live, enough }: Props = $props();
+	let { sound, live, enough, playhead = null }: Props = $props();
 
 	const COLUMNS = Math.round(MAX_SECONDS / HOP_SECONDS); // 10 s across, one column per 10 ms
 	// While recording, the loudest moment isn't known yet, so the colours use a fixed range.
@@ -84,6 +85,9 @@
 	>
 		<canvas bind:this={canvas} width={COLUMNS} height={BANDS}></canvas>
 		<div class="mark" style:left={across(enough)}></div>
+		{#if playhead !== null}
+			<div class="playhead" style:left={across(playhead)}></div>
+		{/if}
 		{#each FREQUENCY_TICKS as hz (hz)}
 			<span class="frequency" style:bottom="{melPosition(hz, BANDS, MAX_HZ) * 100}%">
 				{hz / 1000} kHz
@@ -122,6 +126,14 @@
 		bottom: 0;
 		width: 1px;
 		background: var(--axis);
+	}
+
+	.playhead {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		width: 2px;
+		background: var(--text);
 	}
 
 	.frequency {

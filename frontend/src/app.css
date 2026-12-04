@@ -14,3 +14,13 @@
 	--ramp-4: #1b64be;
 	--ramp-5: #0e3d7e;
 }
+
+/* Hidden from sight but not from screen readers or the keyboard. */
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

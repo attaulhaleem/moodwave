@@ -1,4 +1,5 @@
-import { predict, type Model, type Prediction } from '#lib/api.ts';
+import { MAX_UPLOAD_BYTES, predict, type Model, type Prediction } from '#lib/api.ts';
+import { decodeAudio } from '#lib/audio/decode.ts';
 import { MAX_SECONDS, startRecording, type Recording } from '#lib/audio/microphone.ts';
 import type { Sound } from '#lib/audio/sound.ts';
 import { modelsFor } from '#lib/languages.ts';
@@ -6,7 +7,7 @@ import { modelsFor } from '#lib/languages.ts';
 /** Where the visitor is: about to record, recording, waiting for the models, or reading results. */
 export type Phase = 'ready' | 'starting' | 'recording' | 'analysing' | 'done';
 
-/** One recording, as sent to the server. */
+/** One recording or uploaded file, as sent to the server. */
 export type Take = {
 	file: Blob; // sent to the server as it is
 	url: string; // the file's address in the browser, for playing it back
@@ -22,7 +23,7 @@ class Session {
 	language = $state('');
 	/** The models to ask, by id. */
 	modelIds: string[] = $state([]);
-	/** The sound on the tape: growing while recording, then the take's. */
+	/** The sound on the tape: growing while recording, then the take's, decoded. */
 	sound: Sound | null = $state.raw(null);
 	take: Take | null = $state.raw(null);
 	// Raw: always replaced whole, so Svelte needn't watch each of the spectrogram's numbers.
@@ -72,12 +73,23 @@ class Session {
 		try {
 			file = await recording.stop();
 		} catch (error) {
-			this.error = messageOf(error);
-			this.phase = 'ready';
+			this.#fail(messageOf(error));
 			return;
 		}
-		this.take = { file, url: URL.createObjectURL(file) };
-		await this.analyse();
+		await this.#useFile(file);
+	}
+
+	/** Use an audio file as the take, and send it to the models. */
+	async upload(file: File): Promise<void> {
+		if (this.phase !== 'ready' && this.phase !== 'done') return; // busy with another take
+		this.error = '';
+		if (file.size > MAX_UPLOAD_BYTES) {
+			const megabytes = (file.size / 1_000_000).toFixed(1);
+			this.error = `The file is ${megabytes} MB; the limit is ${MAX_UPLOAD_BYTES / 1_000_000} MB.`;
+			return;
+		}
+		this.phase = 'analysing';
+		await this.#useFile(file);
 	}
 
 	/** Turn the microphone off and drop the recording, e.g. when the visitor leaves the page. */
@@ -106,6 +118,34 @@ class Session {
 
 	#progress(seconds: number): void {
 		if (seconds >= MAX_SECONDS) void this.stop();
+	}
+
+	/** Decode a new take for the tape, then send it to the models. */
+	async #useFile(file: Blob): Promise<void> {
+		let sound: Sound;
+		try {
+			sound = await decodeAudio(file);
+		} catch {
+			this.#fail("This file couldn't be read as audio.");
+			return;
+		}
+		// Checked here too, as the server refuses longer takes with a less helpful message.
+		if (sound.duration > MAX_SECONDS) {
+			this.#fail(
+				`The file is ${sound.duration.toFixed(1)} s long; the limit is ${MAX_SECONDS} s.`
+			);
+			return;
+		}
+		this.#forgetTake();
+		this.take = { file, url: URL.createObjectURL(file) };
+		this.sound = sound;
+		await this.analyse();
+	}
+
+	/** Show why something failed, and go back to the last take, if there is one. */
+	#fail(message: string): void {
+		this.error = message;
+		this.phase = this.take ? 'done' : 'ready';
 	}
 
 	#forgetTake(): void {
