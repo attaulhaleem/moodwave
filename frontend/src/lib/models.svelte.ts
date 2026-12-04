@@ -20,3 +20,27 @@ export async function loadModels(): Promise<void> {
 		server.status = 'failed';
 	}
 }
+
+/** A marker shape. With the colour, it tells models apart in charts. */
+export type Shape = 'circle' | 'square' | 'diamond' | 'triangle';
+
+/** How a model is drawn in every chart. */
+export type ModelStyle = { colour: string; shape: Shape };
+
+const COLOURS = 8; // --series-1 to --series-8 in app.css
+const SHAPES: Shape[] = ['circle', 'square', 'diamond', 'triangle'];
+
+/**
+ * A model's colour and marker, from its place in the server's list, so it looks the same in
+ * every chart whichever models are shown.
+ */
+export function styleOf(modelId: string): ModelStyle {
+	const index = Math.max(
+		0,
+		server.models.findIndex((model) => model.id === modelId)
+	);
+	return {
+		colour: `var(--series-${(index % COLOURS) + 1})`,
+		shape: SHAPES[index % SHAPES.length]
+	};
+}

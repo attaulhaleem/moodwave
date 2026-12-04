@@ -3,10 +3,12 @@
 	import FileDrop from '#lib/components/FileDrop.svelte';
 	import ModelSettings from '#lib/components/ModelSettings.svelte';
 	import RecordButton from '#lib/components/RecordButton.svelte';
-	import Results from '#lib/components/Results.svelte';
+	import DotPlot from '#lib/charts/DotPlot.svelte';
 	import SentencePrompt from '#lib/components/SentencePrompt.svelte';
 	import TakePlayer from '#lib/components/TakePlayer.svelte';
+	import Spectrogram from '#lib/components/Spectrogram.svelte';
 	import UploadButton from '#lib/components/UploadButton.svelte';
+	import Verdict from '#lib/components/Verdict.svelte';
 	import { languagesOf, preferredLanguage } from '#lib/languages.ts';
 	import { server } from '#lib/models.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
@@ -19,6 +21,7 @@
 	let canStart = $derived(
 		!noModelChosen && (session.phase === 'ready' || session.phase === 'done')
 	);
+	let hasResults = $derived(session.phase === 'done' && session.predictions.length > 0);
 	// After a failed analysis, or a change of models, the same take can be analysed again.
 	let canAnalyseAgain = $derived(
 		session.phase === 'done' && (session.error !== '' || session.modelsChanged)
@@ -99,11 +102,24 @@
 	</section>
 {/if}
 
-{#if session.phase === 'analysing'}
-	<p role="status">Listening…</p>
-{:else if session.predictions.length > 0}
-	<section aria-labelledby="results-heading">
-		<h2 id="results-heading">Results</h2>
-		<Results predictions={session.predictions} {models} />
-	</section>
-{/if}
+<section aria-label="Results">
+	<!-- Read out by screen readers whenever it changes. -->
+	<div aria-live="polite">
+		{#if session.phase === 'analysing'}
+			<p>Listening…</p>
+		{:else if hasResults}
+			<Verdict predictions={session.predictions} />
+		{/if}
+	</div>
+
+	{#if hasResults}
+		<DotPlot predictions={session.predictions} {models} />
+		<figure>
+			<Spectrogram spectrogram={session.predictions[0].spectrogram} />
+			<figcaption>
+				What the models heard: up to {speechSeconds} seconds from the middle of your take, once
+				the silence at both ends is trimmed.
+			</figcaption>
+		</figure>
+	{/if}
+</section>
