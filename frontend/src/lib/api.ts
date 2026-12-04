@@ -9,7 +9,7 @@ export type Model = {
 	arch: string;
 	labels: string[];
 	uar?: number;
-	features: { duration_s: number }; // seconds of audio the model looks at; the manifest has more
+	features: { duration_s: number }; // seconds of audio the model hears; the server sends more
 };
 
 /** One model's answer, as POST /predict gives it. */
@@ -27,10 +27,12 @@ export async function getModels(): Promise<Model[]> {
 	return (await response.json()) as Model[];
 }
 
-/** Every model's prediction for a recording. */
-export async function predict(wav: Blob): Promise<Prediction[]> {
+/** The chosen models' predictions for a recording. */
+export async function predict(wav: Blob, modelIds: string[]): Promise<Prediction[]> {
 	const form = new FormData();
 	form.append('audio', wav, 'recording.wav');
+	// The server reads a field sent several times as a list.
+	for (const id of modelIds) form.append('model_ids', id);
 	const response = await callApi('/predict', { method: 'POST', body: form });
 	return (await response.json()) as Prediction[];
 }
