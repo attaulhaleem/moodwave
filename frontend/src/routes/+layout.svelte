@@ -29,7 +29,7 @@
 	<link rel="icon" href={logo} />
 </svelte:head>
 
-<!-- The header and footer are the same bar: a name on the left, links or a note on the right.
+<!-- The header and footer are the same bar: a name on the left, links on the right.
      The header stays at the top while the page scrolls. -->
 <header>
 	<div class="bar">
@@ -55,7 +55,7 @@
 <footer>
 	<div class="bar">
 		<span>Made by <Team /> · {YEAR}</span>
-		<span>Recordings are analysed and never stored.</span>
+		<a class="top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
 	</div>
 </footer>
 
@@ -124,6 +124,11 @@
 
 	footer :global(a:hover) {
 		color: var(--text);
+	}
+
+	/* Back to top stands alone, so it looks like the header's links. */
+	footer .top {
+		text-decoration: none;
 	}
 
 	nav a[aria-current='page'] {
