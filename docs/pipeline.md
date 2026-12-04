@@ -73,7 +73,7 @@ Other fields are allowed as notes; the app ignores them.
 | Endpoint | Purpose |
 |---|---|
 | `GET /health` | Liveness check |
-| `GET /models` | All manifests, each with its `id` (the folder name), used by the frontend to build its menus |
+| `GET /models` | All manifests, each with its `id` (the folder name) and every `features` setting (defaults filled in), used by the frontend to build its menus |
 | `POST /predict` | A WAV upload, plus optional `model_ids` or `language` (picks the models whose `languages` include it). Returns, per model: labels, probabilities, top label, and the spectrogram the model saw |
 
 At startup, a model that breaks sections 4–5 is skipped, with the reason in the log.
@@ -85,3 +85,4 @@ The backend never stores uploaded audio.
 - 16-bit WAV at the microphone's own sample rate and channels, cut at exactly 10 s. The backend mixes it to mono and resamples it with the same code as the training files.
 - The browser's echo cancellation, noise suppression and auto-gain are off, because they distort the cues the models rely on. If the browser keeps one on, the page says so.
 - A short consent note is shown before recording.
+- The page asks for one short sentence of about `duration_s` (3 s): the models hear only that much, from the middle of the trimmed recording.

@@ -4,6 +4,7 @@ import io
 import logging
 import os
 from contextlib import asynccontextmanager
+from dataclasses import asdict
 from pathlib import Path
 from typing import Annotated
 
@@ -110,8 +111,12 @@ def create_app(weights_dir: Path = WEIGHTS_DIR) -> FastAPI:
     def list_models(request: Request) -> list[dict]:
         """Every loaded model's manifest, plus its id, for the frontend's menus."""
         models = request.app.state.models.values()
+        # features lists every setting the model uses, including unlisted defaults.
         # id comes last, so a note called "id" in a manifest can't replace it.
-        return [{**model.manifest, "id": model.id} for model in models]
+        return [
+            {**model.manifest, "features": asdict(model.config), "id": model.id}
+            for model in models
+        ]
 
     # Refuses a larger request as it arrives, even one that doesn't state its size.
     @app.post("/predict", max_body_size=MAX_UPLOAD_BYTES)

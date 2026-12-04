@@ -1,6 +1,7 @@
 """Tests for the API endpoints and main(), which starts the server."""
 
 import io
+import json
 
 import pytest
 import soundfile
@@ -9,6 +10,7 @@ import uvicorn
 from fastapi.testclient import TestClient
 
 from backend.app import MAX_UPLOAD_BYTES, create_app, main
+from core.manifest import MANIFEST_FILE
 
 LABELS = ["neutral", "happiness", "sadness"]
 
@@ -72,6 +74,22 @@ def test_models_keeps_the_folder_name_as_id_when_a_note_is_called_id(
         models = client.get("/models").json()
 
     assert models[0]["id"] == "en-test-v1"
+
+
+def test_models_fills_in_feature_settings_the_manifest_leaves_out(tmp_path, save_model):
+    model_dir = tmp_path / "en-test-v1"
+    save_model(model_dir, LABELS, n_outputs=3)
+    # A hand-written manifest may list only mean and std; the rest are defaults.
+    manifest_file = model_dir / MANIFEST_FILE
+    manifest = json.loads(manifest_file.read_text())
+    manifest["features"] = {"mean": -50.0, "std": 25.0}
+    manifest_file.write_text(json.dumps(manifest))
+
+    with start_api(tmp_path) as client:
+        features = client.get("/models").json()[0]["features"]
+
+    assert features["mean"] == -50.0
+    assert features["duration_s"] == 3.0  # the default
 
 
 # CORS: which pages a browser lets call the API

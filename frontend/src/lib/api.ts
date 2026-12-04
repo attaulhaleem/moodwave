@@ -9,7 +9,7 @@ export type Model = {
 	arch: string;
 	labels: string[];
 	uar?: number;
-	features: { duration_s: number }; // seconds of audio the model looks at; the manifest has more
+	features: { duration_s: number }; // seconds of audio the model hears; the server sends more
 };
 
 /** One model's answer, as POST /predict gives it. */

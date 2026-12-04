@@ -12,6 +12,8 @@
 	let predictions: Prediction[] = $state.raw([]);
 	let analysing = $state(false);
 	let analysisError = $state('');
+	// The models hear only this many seconds from the middle of a recording.
+	let speechSeconds = $derived(Math.max(...models.map((model) => model.features.duration_s)));
 
 	async function analyse(wav: Blob): Promise<void> {
 		// Free the previous recording's address before making a new one.
@@ -58,6 +60,7 @@
 	</ul>
 
 	<h2>Record</h2>
+	<p>Press Record and say one short sentence with feeling, about {speechSeconds} seconds long.</p>
 	<!-- No new recording until this one's results are in, so they can't arrive out of order. -->
 	<Recorder onrecorded={analyse} disabled={analysing} />
 	{#if audioUrl}
