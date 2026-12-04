@@ -1,0 +1,26 @@
+# The backend API on Render's free plan. Create it once: Render Dashboard → New → Blueprint → this repository.
+services:
+  - type: web
+    name: voice-emotion-api
+    runtime: python
+    plan: free
+    region: frankfurt  # can't be changed after the service is created
+    branch: main
+    # The API's packages only, with Render's Python, plus the untrained dummy model until real models exist.
+    buildCommand: uv sync --locked --no-dev --package backend --no-python-downloads && .venv/bin/python ml/dummy_model.py
+    startCommand: .venv/bin/backend
+    healthCheckPath: /health
+    # Rebuild only when the API or what it's built from changes, not for frontend or training changes.
+    buildFilter:
+      paths:
+        - backend/**
+        - core/**
+        - ml/dummy_model.py
+        - pyproject.toml
+        - uv.lock
+        - .python-version
+        - render.yaml
+    envVars:
+      - key: HOST
+        value: 0.0.0.0  # accept requests from outside; Render sets PORT itself
+      # CORS_ORIGINS, the frontend's address, is added in the dashboard once the frontend is online.
