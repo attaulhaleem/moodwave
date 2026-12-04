@@ -235,5 +235,5 @@ __marimo__/
 *.webm
 *.m4a
 
-# Untrained dummy model, made locally by: uv run python ml/dummy_model.py
+# Untrained dummy models, made locally by: uv run python ml/dummy_model.py
 /backend/weights/*-dummy-model-*/

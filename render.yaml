@@ -6,7 +6,7 @@ services:
     plan: free
     region: frankfurt  # can't be changed after the service is created
     branch: main
-    # The API's packages only, with Render's Python, plus the untrained dummy model until real models exist.
+    # The API's packages only, with Render's Python, plus the untrained dummy models until real models exist.
     buildCommand: uv sync --locked --no-dev --package backend --no-python-downloads && .venv/bin/python ml/dummy_model.py
     startCommand: .venv/bin/backend
     healthCheckPath: /health

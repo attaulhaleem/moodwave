@@ -1,11 +1,13 @@
-"""A dummy model: an untrained CNN, so the app can run before real models exist.
+"""Dummy models: untrained CNNs, so the app can run before real models exist.
 
-Its predictions are random. It is also the shortest complete example of a model
-folder for the app: model.pt2 and manifest.json.
+Their predictions are random. There are two, with different languages and emotions,
+so the parts of the app that compare models can be tried. Each is also a short,
+complete example of a model folder for the app: model.pt2 and manifest.json.
 
 Run: uv run python ml/dummy_model.py
 """
 
+from dataclasses import dataclass
 from pathlib import Path
 
 import torch
@@ -15,17 +17,53 @@ from core.features import FeatureConfig, preprocess
 from core.manifest import write_manifest
 
 # Found from this file's location, so the script works from any folder.
-REPO_DIR = Path(__file__).resolve().parents[1]
-MODEL_DIR = REPO_DIR / "backend" / "weights" / "en-dummy-model-v0"
-LABELS = [
-    "neutral",
-    "calm",
-    "happiness",
-    "sadness",
-    "anger",
-    "fear",
-    "disgust",
-    "surprise",
+WEIGHTS_DIR = Path(__file__).resolve().parents[1] / "backend" / "weights"
+
+
+@dataclass(frozen=True)
+class Dummy:
+    """One dummy model's folder name and details."""
+
+    folder: str
+    display_name: str
+    languages: list[str]
+    labels: list[str]
+    seed: int  # each dummy gets its own random weights, so they disagree
+
+
+DUMMIES = [
+    Dummy(
+        folder="en-dummy-model-v0",
+        display_name="Dummy (English, untrained)",
+        languages=["en"],
+        labels=[
+            "neutral",
+            "calm",
+            "happiness",
+            "sadness",
+            "anger",
+            "fear",
+            "disgust",
+            "surprise",
+        ],
+        seed=0,
+    ),
+    # A second language, and an emotion the first dummy doesn't know (boredom).
+    Dummy(
+        folder="de-en-dummy-model-v0",
+        display_name="Dummy (German + English, untrained)",
+        languages=["de", "en"],
+        labels=[
+            "neutral",
+            "happiness",
+            "sadness",
+            "anger",
+            "fear",
+            "disgust",
+            "boredom",
+        ],
+        seed=1,
+    ),
 ]
 
 
@@ -44,30 +82,36 @@ class DummyCNN(nn.Module):
         return self.classify(x)  # one raw score (logit) per label
 
 
-def main() -> None:
-    torch.manual_seed(0)  # the same random weights every time
-    model = DummyCNN(len(LABELS)).eval()
+def save_dummy(dummy: Dummy) -> Path:
+    """Make one dummy model's folder in backend/weights/ and return its path."""
+    torch.manual_seed(dummy.seed)  # the same random weights every time
+    model = DummyCNN(len(dummy.labels)).eval()
 
     # Rough guesses that keep the model's inputs small; nothing was trained.
     config = FeatureConfig(mean=-50.0, std=25.0)
 
     # Export the model using an example input shaped like preprocess output.
     example = preprocess(torch.zeros(config.sample_rate), config)  # [1, 1, 64, 301]
-    MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    torch.export.save(torch.export.export(model, (example,)), MODEL_DIR / "model.pt2")
+    model_dir = WEIGHTS_DIR / dummy.folder
+    model_dir.mkdir(parents=True, exist_ok=True)
+    torch.export.save(torch.export.export(model, (example,)), model_dir / "model.pt2")
 
     write_manifest(
-        MODEL_DIR,
-        display_name="Dummy model (untrained, random predictions)",
-        languages=["en"],
+        model_dir,
+        display_name=dummy.display_name,
+        languages=dummy.languages,
         corpora=[],
         arch="CNN",
-        labels=LABELS,
+        labels=dummy.labels,
         features=config,
         training="scratch",  # untrained, so it has no test results to report
     )
+    return model_dir
 
-    print(f"Saved {MODEL_DIR}")
+
+def main() -> None:
+    for dummy in DUMMIES:
+        print(f"Saved {save_dummy(dummy)}")
 
 
 if __name__ == "__main__":

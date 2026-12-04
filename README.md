@@ -35,7 +35,7 @@ uv sync --all-packages
 cd frontend && npm install
 ```
 
-**Make the dummy model** (untrained; lets the app run before real models exist): `uv run python ml/dummy_model.py`
+**Make the dummy models** (two untrained models, one English and one German + English; they let the app run before real models exist): `uv run python ml/dummy_model.py`
 
 **Run the backend:** `uv run backend`. API docs: http://localhost:8000/docs.
 
