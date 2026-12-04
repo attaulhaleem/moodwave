@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makePrediction } from '#lib/testData.ts';
-import { averageProbabilities, verdictOf } from '#lib/verdict.ts';
+import { emotionRows, verdictOf } from '#lib/verdict.ts';
 
 describe('verdictOf', () => {
 	it('takes the emotion most models put first', () => {
@@ -33,13 +33,32 @@ describe('verdictOf', () => {
 	});
 });
 
-describe('averageProbabilities', () => {
+describe('emotionRows', () => {
 	it('lists every emotion, most likely first', () => {
-		const average = averageProbabilities([
+		const rows = emotionRows([
 			makePrediction('a', { anger: 0.8, fear: 0.2 }),
 			makePrediction('b', { fear: 0.5, boredom: 0.5 })
 		]);
-		expect(average.map((row) => row.label)).toEqual(['anger', 'fear', 'boredom']);
-		expect(average[1].probability).toBeCloseTo(0.35);
+		expect(rows.map((row) => row.label)).toEqual(['anger', 'fear', 'boredom']);
+		expect(rows[1].probability).toBeCloseTo(0.35);
+	});
+
+	it("splits each average into the models' parts, which add up to it", () => {
+		const [anger] = emotionRows([
+			makePrediction('a', { anger: 0.25, fear: 0.75 }),
+			makePrediction('b', { anger: 0.1, fear: 0.9 })
+		]).filter((row) => row.label === 'anger');
+		expect(anger.parts.map((part) => part.id)).toEqual(['a', 'b']);
+		expect(anger.parts.map((part) => part.probability)).toEqual([0.25, 0.1]);
+		expect(anger.parts[0].share + anger.parts[1].share).toBeCloseTo(anger.probability);
+	});
+
+	it("gives a model no part in an emotion it doesn't know", () => {
+		const rows = emotionRows([
+			makePrediction('a', { anger: 0.8, boredom: 0.2 }),
+			makePrediction('b', { anger: 1 })
+		]);
+		const boredom = rows.find((row) => row.label === 'boredom');
+		expect(boredom?.parts.map((part) => part.id)).toEqual(['a']);
 	});
 });

@@ -9,13 +9,35 @@ export type Verdict = {
 	others: { label: string; votes: number }[]; // the other first choices, most votes first
 };
 
-/** Each emotion any model knows, with its average probability, most likely first. */
-export function averageProbabilities(
-	predictions: Prediction[]
-): { label: string; probability: number }[] {
+/** One emotion's average probability, split into each model's part of it. */
+export type EmotionRow = {
+	label: string;
+	probability: number; // the average over the models
+	parts: Part[]; // one per model that knows the emotion, in the models' order
+};
+/** One model's part of an emotion's average. */
+export type Part = {
+	id: string; // the model's id
+	probability: number; // what the model itself gave the emotion
+	share: number; // its part of the average: its probability over the number of models
+};
+
+/** Each emotion any model knows, most likely first, with each model's part of its average. */
+export function emotionRows(predictions: Prediction[]): EmotionRow[] {
 	const labels = [...new Set(predictions.flatMap((prediction) => prediction.labels))];
 	return labels
-		.map((label) => ({ label, probability: average(predictions, label) }))
+		.map((label) => ({
+			label,
+			probability: average(predictions, label),
+			parts: predictions.flatMap((prediction) => {
+				const i = prediction.labels.indexOf(label);
+				if (i === -1) return [];
+				const probability = prediction.probabilities[i];
+				return [
+					{ id: prediction.id, probability, share: probability / predictions.length }
+				];
+			})
+		}))
 		.sort((a, b) => b.probability - a.probability);
 }
 

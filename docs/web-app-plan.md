@@ -26,17 +26,18 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Voice Emotion Recognition   Evaluation  How it works  GitHub │
+│ Voice Emotion Recognition  Demo  Evaluation  How it works  ↗ │
 ├──────────────────────────────────────────────────────────────┤
-│  /               the app: record → verdict → look closer     │
+│  /               the demo: record → verdict → look closer    │
 │  /evaluation     how well each model does on unseen speakers │
 │  /how-it-works   pipeline, models, emotion cues, privacy     │
 ├──────────────────────────────────────────────────────────────┤
-│ Recordings are analysed and never stored.                    │
+│ Made by Atta, Guo & Zhaofeng · 2026    Recordings are never… │
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- The title links home; the current page is underlined.
+- The header and footer are the same bar. The title links home; the current page is underlined.
+- External links (GitHub, the README) open in a new tab, marked ↗.
 - Pages are prerendered static HTML. `GET /models` runs once per visit, and the pages share it.
 - While it is pending, one quiet line under the header says "Waking up the server… up to a minute". If it fails: "Can't reach the server. **Retry**".
 
@@ -55,12 +56,12 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 │                   Record · or press Space                    │
 │                       or upload a file                       │
 │                                                              │
-│          Listening with 3 English models · change            │
-│                                                              │
+│       Language  (English) (German) (All languages)           │
+│       Models  [✓ ● CNN] [✓ ■ ResNet-18] [✓ ◆ Dilated CNN]    │
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- **change** opens a small panel: the languages, and one checkbox per model (name, from scratch or transfer, UAR).
+- The languages and models are always in view, as pills. Hovering a model shows its facts (from scratch or transfer, UAR).
 - Default: the browser's language if a model supports it, else the first; all its models chosen.
 - The suggested sentences are in the chosen language, and each one works in any emotion.
 
@@ -90,15 +91,14 @@ The intro shrinks to one line, so the button, tape and verdict fit on one screen
 │ │▓▓▒░[▓▓▓▒▒▓▓▓▒▓▓]░░                                ▶ 0:04 │ │
 │ └──────────────────────────────────────────────────────────┘ │
 │                                                              │
-│   Anger                                                      │
+│   😠 Anger                                                   │
 │   All 3 models agree                                         │
 │                                                              │
-│   How each model heard you    0 %        50 %        100 %   │
-│   anger                        ·      ○       ●  ◆           │
-│   happiness                   ◆○●                            │
-│   neutral                     ●◆○                            │
-│   sadness                     ○●◆                            │
-│   ● CNN, from scratch  ○ ResNet-18, transfer  ◆ Dilated CNN  │
+│   How the models heard you                                   │
+│   Anger       ████████▓▓▓▓▓▓▒▒▒▒▒▒▒ 61 %                     │
+│   Happiness   ███▓▓▓▒▒ 17 %                                  │
+│   Neutral     ██▓▒ 9 %                                       │
+│   ● CNN (RAVDESS)  ■ ResNet-18 (RAVDESS)  ◆ Dilated CNN      │
 │                                                              │
 │   Look closer   [Spectrogram]  [Pitch & loudness]  [Models]  │
 │ ┌──────────────────────────────────────────────────────────┐ │
@@ -107,8 +107,8 @@ The intro shrinks to one line, so the button, tape and verdict fit on one screen
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- **Verdict:** the emotion most models put first; a tie goes to the higher average probability. If they disagree: "2 of 3 models · 1 hears fear". With one model: its emotion and probability.
-- **Dot plot:** one row per emotion, one mark per model at its probability; hover a mark for the exact value. A model that doesn't know an emotion has no mark in its row.
+- **Verdict:** the emotion most models put first; a tie goes to the higher average probability. If they disagree: "2 of 3 models · 1 hears fear". With one model: its emotion and probability. A face for the emotion stands beside it.
+- **Bars:** one row per emotion, its bar the models' average. Each colour is one model's part of it (its probability over the number of models); hover a part for that model's own probability. The longest bar fills the row. A model that doesn't know an emotion has no part in its row.
 - `[ ]` on the tape outlines what the models heard, and the rest of the take fades. It comes from `window_s` in each prediction.
 - Changing the models after a take shows **Analyse again**: it reuses the take.
 - The verdict is announced to screen readers.
@@ -191,16 +191,16 @@ src/lib/
   session.svelte.ts           the take: recording, upload, analysis, messages
   audio/                      microphone, capture worklet, WAV, decoding uploads, Sound
   analysis/                   FFT, mel scale, spectrogram columns, loudness, pitch, voice summary
-  charts/                     Marker, DotPlot, Spectrogram, LineChart, ScoreBar, UarChart,
+  charts/                     Marker, EmotionBars, Spectrogram, LineChart, ScoreBar, UarChart,
                               ConfusionMatrix, colormap
-  components/                 RecordButton, UploadButton, FileDrop, SentencePrompt, Tape,
+  components/                 ExternalLink, RecordButton, UploadButton, FileDrop, SentencePrompt, Tape,
                               TakePlayer, ModelSettings, ServerStatus, Verdict, Tabs,
                               LookCloser, PitchLoudness, ModelNotes, ModelTable, ModelReport
   verdict.ts, metrics.ts,     the logic behind the charts, each with unit tests
   inputs.ts, languages.ts,
   modelFacts.ts, format.ts
   emotions.ts, sentences.ts,  fixed text and links
-  links.ts
+  site.ts
 ```
 
 ## Changes outside the frontend

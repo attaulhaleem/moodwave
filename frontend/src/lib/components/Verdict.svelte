@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Prediction } from '#lib/api.ts';
+	import { EMOTION_EMOJI } from '#lib/emotions.ts';
 	import { percent } from '#lib/format.ts';
 	import { verdictOf } from '#lib/verdict.ts';
 
@@ -26,12 +27,21 @@
 </script>
 
 <div class="verdict" bind:this={element}>
-	<p class="label">{verdict.label}</p>
+	<p class="label">
+		{#if EMOTION_EMOJI[verdict.label]}
+			<!-- The word says it already; the face is for the eye. -->
+			<span aria-hidden="true">{EMOTION_EMOJI[verdict.label]}</span>
+		{/if}
+		{verdict.label}
+	</p>
 	<p class="agreement">{agreement}</p>
 </div>
 
 <style>
 	.label {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
 		margin: 0;
 		font-size: 3rem;
 		font-weight: 600;

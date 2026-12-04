@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
+	import EmotionBars from '#lib/charts/EmotionBars.svelte';
 	import FileDrop from '#lib/components/FileDrop.svelte';
 	import LookCloser from '#lib/components/LookCloser.svelte';
 	import ModelSettings from '#lib/components/ModelSettings.svelte';
 	import RecordButton from '#lib/components/RecordButton.svelte';
-	import DotPlot from '#lib/charts/DotPlot.svelte';
 	import SentencePrompt from '#lib/components/SentencePrompt.svelte';
 	import TakePlayer from '#lib/components/TakePlayer.svelte';
 	import UploadButton from '#lib/components/UploadButton.svelte';
@@ -124,7 +124,7 @@
 	</div>
 
 	{#if hasResults}
-		<DotPlot predictions={session.predictions} {models} />
+		<EmotionBars predictions={session.predictions} {models} />
 		{#if session.sound}
 			<LookCloser predictions={session.predictions} {models} sound={session.sound} />
 		{/if}
@@ -133,6 +133,7 @@
 
 <style>
 	.recorder {
+		--settings-align: center; /* for the model settings' rows */
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -158,16 +159,20 @@
 	}
 
 	.options {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
 		font-size: 0.9rem;
 		color: var(--text-secondary);
 	}
 
 	.options p {
-		margin: 0 0 0.5rem;
+		margin: 0;
 	}
 
 	/* After a take: the title and controls side by side, wrapping on a narrow screen. */
 	.compact {
+		--settings-align: flex-start;
 		flex-direction: row;
 		flex-wrap: wrap;
 		justify-content: space-between;

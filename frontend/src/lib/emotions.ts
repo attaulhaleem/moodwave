@@ -13,3 +13,16 @@ export const EMOTION_CUES: Record<string, string> = {
 	calm: 'soft and steady, with relaxed, even pitch',
 	boredom: 'slow and quiet, with low, flat pitch'
 };
+
+/** A face for each emotion, shown next to the verdict. */
+export const EMOTION_EMOJI: Record<string, string> = {
+	anger: '😠',
+	happiness: '😄',
+	sadness: '😢',
+	fear: '😨',
+	disgust: '🤢',
+	surprise: '😲',
+	neutral: '😐',
+	calm: '😌',
+	boredom: '🥱'
+};

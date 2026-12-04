@@ -1,8 +1,10 @@
 <script lang="ts">
 	import type { Model } from '#lib/api.ts';
+	import Marker from '#lib/charts/Marker.svelte';
 	import { percent } from '#lib/format.ts';
 	import { ALL_LANGUAGES, languageName, languagesOf, modelsFor } from '#lib/languages.ts';
 	import { factsOf } from '#lib/modelFacts.ts';
+	import { styleOf } from '#lib/models.svelte.ts';
 
 	type Props = {
 		models: Model[];
@@ -12,18 +14,12 @@
 	};
 	let { models, language, modelIds = $bindable(), onlanguage }: Props = $props();
 
+	const id = $props.id(); // unique on the page, to name the radio group and its label
+
 	let languages = $derived(languagesOf(models));
 	// "All languages" is only worth offering when there is more than one.
 	let choices = $derived(languages.length > 1 ? [...languages, ALL_LANGUAGES] : languages);
 	let shownModels = $derived(modelsFor(models, language));
-
-	// e.g. "Listening with 3 English models", or "with 2 models" for all languages.
-	let summary = $derived.by(() => {
-		const n = modelIds.length;
-		if (n === 0) return 'No model chosen';
-		const which = language === ALL_LANGUAGES ? '' : `${languageName(language)} `;
-		return `Listening with ${n} ${which}${n === 1 ? 'model' : 'models'}`;
-	});
 
 	/** A model's key facts and test score, e.g. "CNN · from scratch · 8 emotions · UAR 61 %". */
 	function facts(model: Model): string {
@@ -32,80 +28,91 @@
 	}
 </script>
 
-<details>
-	<summary>{summary} · <span class="change">change</span></summary>
-
-	<fieldset>
-		<legend>Language you'll speak</legend>
+<!-- The rows line up as the page asks with --settings-align: centred before a take, say. -->
+<div class="settings">
+	<div class="row" role="radiogroup" aria-labelledby="{id}-language">
+		<span class="name" id="{id}-language">Language</span>
 		{#each choices as code (code)}
-			<label>
+			<label class="pill">
 				<input
+					class="visually-hidden"
 					type="radio"
-					name="language"
+					name="{id}-language"
 					checked={code === language}
 					onchange={() => onlanguage(code)}
 				/>
 				{languageName(code)}
 			</label>
 		{/each}
-	</fieldset>
+	</div>
 
-	<fieldset>
-		<legend>Models</legend>
+	<div class="row" role="group" aria-labelledby="{id}-models">
+		<span class="name" id="{id}-models">Models</span>
 		{#each shownModels as model (model.id)}
-			<label>
+			<!-- The facts show on hover, and screen readers read them as a description. -->
+			<label class="pill" title={facts(model)}>
 				<input type="checkbox" value={model.id} bind:group={modelIds} />
+				<Marker style={styleOf(model.id)} />
 				{model.display_name}
-				<small>{facts(model)}</small>
 			</label>
 		{/each}
-	</fieldset>
-</details>
+	</div>
+</div>
 
 <style>
-	/* Sized to its summary line; the open panel reads left to right whatever the page's alignment. */
-	details {
-		display: inline-block;
-		max-width: 100%;
-		text-align: left;
+	.settings {
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+		font-size: 0.85rem;
 	}
 
-	summary {
-		list-style: none; /* "change" says it opens; no triangle needed */
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: var(--settings-align, flex-start);
+		align-items: center;
+		gap: 0.4rem;
 	}
 
-	summary::-webkit-details-marker {
-		display: none;
+	.name {
+		margin-right: 0.35rem;
+		color: var(--text-secondary);
 	}
 
-	.change {
-		color: var(--accent);
-		text-decoration: underline;
-		text-underline-offset: 0.15em;
-	}
-
-	fieldset {
-		margin: 0.75rem 0 0;
-		padding: 0.5rem 1rem 0.75rem;
+	.pill {
+		position: relative; /* keeps the hidden radio button in place */
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.15rem 0.7rem;
 		border: 1px solid var(--hairline);
-		border-radius: 0.5rem;
+		border-radius: 999px;
+		color: var(--text-secondary);
+		cursor: pointer;
+	}
+
+	.pill:hover {
+		border-color: var(--axis);
+	}
+
+	/* Chosen: dark outline and text. */
+	.pill:has(input:checked) {
+		border-color: var(--text);
 		color: var(--text);
 	}
 
-	legend {
-		padding: 0 0.25rem;
-		font-size: 0.85rem;
-		color: var(--text-secondary);
+	.pill:has(input:focus-visible) {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 
-	label {
-		display: block;
-		padding: 0.15rem 0;
+	input[type='checkbox'] {
+		margin: 0;
+		accent-color: var(--text);
 	}
 
-	small {
-		display: block;
-		margin-left: 1.6rem;
-		color: var(--text-secondary);
+	input[type='checkbox']:focus-visible {
+		outline: none; /* the pill shows the focus instead */
 	}
 </style>
