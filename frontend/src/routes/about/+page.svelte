@@ -76,7 +76,7 @@
 	</ol>
 	<p class="note">
 		The tape and the pitch and loudness charts are drawn in your browser, for you to look at.
-		The spectrogram under “What the models heard” is exactly what they were given.
+		The spectrogram under Details is exactly what the models were given.
 	</p>
 </section>
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import EmotionBars from '#lib/charts/EmotionBars.svelte';
-	import BehindTheVerdict from '#lib/components/BehindTheVerdict.svelte';
+	import Details from '#lib/components/Details.svelte';
 	import FileDrop from '#lib/components/FileDrop.svelte';
 	import ModelSettings from '#lib/components/ModelSettings.svelte';
 	import RecordButton from '#lib/components/RecordButton.svelte';
@@ -132,7 +132,7 @@
 	{#if hasResults}
 		<EmotionBars predictions={session.predictions} {models} />
 		{#if session.sound}
-			<BehindTheVerdict predictions={session.predictions} {models} sound={session.sound} />
+			<Details predictions={session.predictions} {models} sound={session.sound} />
 		{/if}
 	{/if}
 </section>

@@ -21,24 +21,23 @@
 	let windows = $derived(heardWindows(predictions));
 	// One model is "the model"; several are "the models", each one in turn.
 	let several = $derived(predictions.length > 1);
-	let heardTitle = $derived(`What the ${several ? 'models' : 'model'} heard`);
-	let trustTitle = $derived(`How far to trust ${several ? 'each model' : 'the model'}`);
-	let trustSummary = $derived(
-		`What ${several ? 'each model' : 'the model'} said, next to how it did with voices it never heard`
+	let modelsTitle = $derived(several ? 'Models' : 'Model');
+	let modelsSummary = $derived(
+		`${several ? "Each model's" : "The model's"} answer, and how far to trust it`
 	);
 
-	// e.g. "The spectrogram of your take from 0.4 s to 3.4 s".
+	// e.g. "What the models heard, from 0.4 s to 3.4 s".
 	let heardSummary = $derived(
 		windows.length === 1
-			? `The spectrogram of your take from ${seconds(windows[0][0])} to ${seconds(windows[0][1])}`
-			: 'The spectrogram of your take that each model was given'
+			? `What the ${several ? 'models' : 'model'} heard, from ${seconds(windows[0][0])} to ${seconds(windows[0][1])}`
+			: 'What each model heard'
 	);
 </script>
 
-<section aria-labelledby="behind-the-verdict">
-	<h2 id="behind-the-verdict">Behind the verdict</h2>
+<section aria-labelledby="details">
+	<h2 id="details">Details</h2>
 
-	<Expander title={heardTitle} summary={heardSummary} open={true}>
+	<Expander title="Spectrogram" summary={heardSummary} open={true}>
 		<p>
 			The part outlined on your take above: its middle, once the silence at both ends is
 			trimmed. Pitch is on the mel scale, spaced the way we hear it.
@@ -51,14 +50,11 @@
 		{/each}
 	</Expander>
 
-	<Expander
-		title="Your pitch and loudness"
-		summary="How high and how strongly you spoke, moment by moment"
-	>
+	<Expander title="Pitch and loudness" summary="How high and how strongly you spoke">
 		<PitchLoudness {sound} emotion={verdictOf(predictions).label} />
 	</Expander>
 
-	<Expander title={trustTitle} summary={trustSummary}>
+	<Expander title={modelsTitle} summary={modelsSummary}>
 		<ModelNotes {predictions} {models} />
 	</Expander>
 </section>

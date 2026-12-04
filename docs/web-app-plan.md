@@ -17,7 +17,7 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 
 - **Record first.** The record button is the one big thing on the page; everything else is quieter.
 - **Nothing empty.** A panel appears only when it has something to show.
-- **Answer, then detail.** One verdict first; charts wait under "Behind the verdict", each opened on demand.
+- **Answer, then detail.** One verdict first; charts wait under "Details", each opened on demand.
 - **One model, one mark.** Each model keeps the same colour and marker in every chart.
 - **Plain words.** Terms like UAR are explained where they appear.
 - **Charts** are Svelte components in HTML, CSS and SVG, with no chart library; spectrograms are canvases with one colour map.
@@ -32,13 +32,14 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 │  /evaluation     how well each model does on unseen speakers │
 │  /about          pipeline, models, emotion cues, privacy     │
 ├──────────────────────────────────────────────────────────────┤
-│ Made by Atta, Guo & Zhaofeng · 2026    Recordings are never… │
+│ Made by Atta, Guo & Zhaofeng · 2026            Back to top ↑ │
 └──────────────────────────────────────────────────────────────┘
 ```
 
 - The header and footer are the same bar. The header stays at the top as the page scrolls.
 - The logo, a round speech bubble with a smiling face, is also the favicon. It and the title link home; the current page is underlined.
-- External links (GitHub, and a team member's website in the footer and on About) open in a new tab, marked ↗.
+- External links (GitHub, and a team member's website in the footer and on About) open in a new tab, marked ↗. GitHub has its mark before the name.
+- The footer's Back to top jumps to the top of the page.
 - Pages are prerendered static HTML. `GET /models` runs once per visit, and the pages share it.
 - While it is pending, one quiet line under the header says "Waking up the server… up to a minute". If it fails: "Can't reach the server. **Retry**".
 
@@ -102,14 +103,16 @@ The intro shrinks to one line, so the button, tape and verdict fit on one screen
 │   Neutral     ██▓▒ 9 %                                       │
 │   ● CNN (RAVDESS)  ■ ResNet-18 (RAVDESS)  ◆ Dilated CNN      │
 │                                                              │
-│   Behind the verdict                                         │
-│   What the models heard                                    ˄ │
-│   The spectrogram of your take from 0.4 s to 3.4 s           │
+│   Details                                                    │
+│   Spectrogram                                              ˄ │
+│   What the models heard, from 0.4 s to 3.4 s                 │
 │   (spectrogram, open from the start)                         │
 │   ────────────────────────────────────────────────────────   │
-│   Your pitch and loudness                                  ˅ │
+│   Pitch and loudness                                       ˅ │
+│   How high and how strongly you spoke                        │
 │   ────────────────────────────────────────────────────────   │
-│   How far to trust each model                              ˅ │
+│   Models                                                   ˅ │
+│   Each model's answer, and how far to trust it               │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -119,15 +122,15 @@ The intro shrinks to one line, so the button, tape and verdict fit on one screen
 - Changing the models after a take shows **Analyse again**: it reuses the take.
 - The verdict is announced to screen readers.
 
-### Behind the verdict
+### Details
 
 Three sections under the verdict, each a title and a one-line summary that opens on a click. Any number can be open at once; the first starts open. A closed section draws nothing.
 
 | Section | Shows | From |
 |---|---|---|
-| What the models heard | 3 s × 64 mel bands, time and Hz axes, dB colour bar, hover readout (time · Hz · dB) | `spectrogram` in `POST /predict`; dB = value × `std` + `mean` |
-| Your pitch and loudness | Pitch (Hz) and loudness (dB) over the take; median pitch, pitch range, speaking time. One line on how the verdict's emotion usually sounds, e.g. "Anger: loud, fast, high and varied pitch" | Computed in the browser from the take, for display only |
-| How far to trust each model | Per model: its facts, its top 3 emotions, "When it says anger, it is right 64 % of the time on voices it never heard. Otherwise, the voice was most often fear.", and a UAR bar with a dashed tick at chance | Predictions and manifest metrics |
+| Spectrogram | 3 s × 64 mel bands, time and Hz axes, dB colour bar, hover readout (time · Hz · dB) | `spectrogram` in `POST /predict`; dB = value × `std` + `mean` |
+| Pitch and loudness | Pitch (Hz) and loudness (dB) over the take; median pitch, pitch range, speaking time. One line on how the verdict's emotion usually sounds, e.g. "Anger: loud, fast, high and varied pitch" | Computed in the browser from the take, for display only |
+| Models | Per model: its facts, its top 3 emotions, "When it says anger, it is right 64 % of the time on voices it never heard. Otherwise, the voice was most often fear.", and a UAR bar with a dashed tick at chance | Predictions and manifest metrics |
 
 ### Messages
 
@@ -190,7 +193,7 @@ Each is shown next to the control it concerns.
 src/app.css                   colours, type and buttons for the whole site
 src/routes/
   +layout.svelte              header, footer, server status; GET /models once
-  +page.svelte                the app: record, take, verdict, behind the verdict
+  +page.svelte                the app: record, take, verdict, details
   evaluation/+page.svelte
   about/+page.svelte
 src/lib/
@@ -201,9 +204,9 @@ src/lib/
   analysis/                   FFT, mel scale, spectrogram columns, loudness, pitch, voice summary
   charts/                     Marker, EmotionBars, Spectrogram, LineChart, ScoreBar, UarChart,
                               ConfusionMatrix, colormap
-  components/                 ExternalLink, RecordButton, UploadButton, FileDrop, SentencePrompt, Tape,
-                              TakePlayer, ModelSettings, ServerStatus, Verdict, Expander,
-                              BehindTheVerdict, PitchLoudness, ModelNotes, ModelTable,
+  components/                 ExternalLink, GitHubMark, Team, RecordButton, UploadButton, FileDrop,
+                              SentencePrompt, Tape, TakePlayer, ModelSettings, ServerStatus,
+                              Verdict, Expander, Details, PitchLoudness, ModelNotes, ModelTable,
                               ModelReport
   verdict.ts, metrics.ts,     the logic behind the charts, each with unit tests
   inputs.ts, languages.ts,
@@ -245,6 +248,6 @@ All on `feature/web-app`, one commit per step, one pull request. Every step is b
 12. How it works page.
 13. `window_s` in predictions, shown on the tape.
 14. Styling.
-15. Review: settings always shown, stacked bars, a face by the verdict; About replaces How it works; "Behind the verdict" sections replace the Look closer tabs; a sentence per emotion; a second dummy model, in German and English; a fixed header, a logo and a link to a team member's website.
+15. Review: settings always shown, stacked bars, a face by the verdict; About replaces How it works; "Details" sections replace the Look closer tabs; a sentence per emotion; a second dummy model, in German and English; a fixed header, a logo, a GitHub mark, Back to top, and a link to a team member's website.
 
 Nice-to-haves after that, if time allows.
