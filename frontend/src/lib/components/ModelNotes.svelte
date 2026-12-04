@@ -30,8 +30,6 @@
 	}
 </script>
 
-<p>Each model's answer, and how far its test results say to trust it.</p>
-
 {#each answers as { prediction, model } (model.id)}
 	{@const style = styleOf(model.id)}
 	{@const record = whenItSays(model, prediction.top_label)}
@@ -73,7 +71,7 @@
 
 <style>
 	article {
-		margin: 1.5rem 0;
+		margin: 0 0 1.5rem;
 	}
 
 	article p {

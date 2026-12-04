@@ -11,13 +11,13 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 | Working live demo: record → prediction | 30 % | The record button and the verdict |
 | Model quality, speaker-independent evaluation | 25 % | Models tab in the results; Evaluation page |
 | Spectrogram / signal visualisation | 15 % | The live tape; the model's input spectrogram; pitch and loudness |
-| README: method, results, who did what | 10 % | Linked from How it works |
+| README: method, results, who did what | 10 % | The README itself; About links to the repo |
 
 ## Design principles
 
 - **Record first.** The record button is the one big thing on the page; everything else is quieter.
 - **Nothing empty.** A panel appears only when it has something to show.
-- **Answer, then detail.** One verdict first; charts wait under "Look closer", one at a time.
+- **Answer, then detail.** One verdict first; charts wait under "Behind the verdict", each opened on demand.
 - **One model, one mark.** Each model keeps the same colour and marker in every chart.
 - **Plain words.** Terms like UAR are explained where they appear.
 - **Charts** are Svelte components in HTML, CSS and SVG, with no chart library; spectrograms are canvases with one colour map.
@@ -26,18 +26,18 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Voice Emotion Recognition  Demo  Evaluation  How it works  ↗ │
+│ Voice Emotion Recognition   Demo  Evaluation  About  GitHub↗ │
 ├──────────────────────────────────────────────────────────────┤
-│  /               the demo: record → verdict → look closer    │
+│  /               the demo: record → verdict → the details    │
 │  /evaluation     how well each model does on unseen speakers │
-│  /how-it-works   pipeline, models, emotion cues, privacy     │
+│  /about          pipeline, models, emotion cues, privacy     │
 ├──────────────────────────────────────────────────────────────┤
 │ Made by Atta, Guo & Zhaofeng · 2026    Recordings are never… │
 └──────────────────────────────────────────────────────────────┘
 ```
 
 - The header and footer are the same bar. The title links home; the current page is underlined.
-- External links (GitHub, the README) open in a new tab, marked ↗.
+- External links (GitHub) open in a new tab, marked ↗.
 - Pages are prerendered static HTML. `GET /models` runs once per visit, and the pages share it.
 - While it is pending, one quiet line under the header says "Waking up the server… up to a minute". If it fails: "Can't reach the server. **Retry**".
 
@@ -50,7 +50,8 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 │                                                              │
 │                      How do you sound?                       │
 │     Say one short sentence with feeling, about 3 seconds.    │
-│          Try: "The train leaves at nine."   ↻ another        │
+│                    Try sounding angry 😠                     │
+│          "I told you not to touch my things!"  ↻             │
 │                                                              │
 │                            ( ● )                             │
 │                   Record · or press Space                    │
@@ -63,7 +64,7 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 
 - The languages and models are always in view, as pills. Hovering a model shows its facts (from scratch or transfer, UAR).
 - Default: the browser's language if a model supports it, else the first; all its models chosen.
-- The suggested sentences are in the chosen language, and each one works in any emotion.
+- The suggested sentences are in the chosen language, one per emotion, each written to invite it. They keep to the emotions the chosen models know; ↻ shows another.
 
 ### Recording
 
@@ -100,10 +101,14 @@ The intro shrinks to one line, so the button, tape and verdict fit on one screen
 │   Neutral     ██▓▒ 9 %                                       │
 │   ● CNN (RAVDESS)  ■ ResNet-18 (RAVDESS)  ◆ Dilated CNN      │
 │                                                              │
-│   Look closer   [Spectrogram]  [Pitch & loudness]  [Models]  │
-│ ┌──────────────────────────────────────────────────────────┐ │
-│ │ one view at a time (table below)                         │ │
-│ └──────────────────────────────────────────────────────────┘ │
+│   Behind the verdict                                         │
+│   What the models heard                                    ˄ │
+│   The spectrogram of your take from 0.4 s to 3.4 s           │
+│   (spectrogram, open from the start)                         │
+│   ────────────────────────────────────────────────────────   │
+│   Your pitch and loudness                                  ˅ │
+│   ────────────────────────────────────────────────────────   │
+│   How far to trust each model                              ˅ │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -113,13 +118,15 @@ The intro shrinks to one line, so the button, tape and verdict fit on one screen
 - Changing the models after a take shows **Analyse again**: it reuses the take.
 - The verdict is announced to screen readers.
 
-### Look closer
+### Behind the verdict
 
-| Tab | Shows | From |
+Three sections under the verdict, each a title and a one-line summary that opens on a click. Any number can be open at once; the first starts open. A closed section draws nothing.
+
+| Section | Shows | From |
 |---|---|---|
-| Spectrogram | What the models heard: 3 s × 64 mel bands, time and Hz axes, dB colour bar, hover readout (time · Hz · dB) | `spectrogram` in `POST /predict`; dB = value × `std` + `mean` |
-| Pitch & loudness | Pitch (Hz) and loudness (dB) over the take; median pitch, pitch range, speaking time. One line on how the verdict's emotion usually sounds, e.g. "Anger: loud, fast, high and varied pitch" | Computed in the browser from the take, for display only |
-| Models | Per model: its facts, its top 3 emotions, "When it says anger, it is right 64 % of the time on voices it never heard. Otherwise, the voice was most often fear.", and a UAR bar with a dashed tick at chance | Predictions and manifest metrics |
+| What the models heard | 3 s × 64 mel bands, time and Hz axes, dB colour bar, hover readout (time · Hz · dB) | `spectrogram` in `POST /predict`; dB = value × `std` + `mean` |
+| Your pitch and loudness | Pitch (Hz) and loudness (dB) over the take; median pitch, pitch range, speaking time. One line on how the verdict's emotion usually sounds, e.g. "Anger: loud, fast, high and varied pitch" | Computed in the browser from the take, for display only |
+| How far to trust each model | Per model: its facts, its top 3 emotions, "When it says anger, it is right 64 % of the time on voices it never heard. Otherwise, the voice was most often fear.", and a UAR bar with a dashed tick at chance | Predictions and manifest metrics |
 
 ### Messages
 
@@ -162,7 +169,7 @@ Each is shown next to the control it concerns.
 - Bars are grouped by language, best first; a missing metric shows "–".
 - The heatmap's outlined diagonal is each emotion's hit rate, so it needs no separate recall chart. Hovering a cell reads out the counts.
 
-## How it works `/how-it-works`
+## About `/about`
 
 ```
 (Your voice) → (16 kHz mono) → (Middle 3 s) → (64 × 301) → (CNN) → (Verdict)
@@ -174,7 +181,7 @@ Each is shown next to the control it concerns.
 - **Emotion cues:** a table of each emotion and how the voice tends to change.
 - **Privacy and fair use:** audio is analysed in memory and never stored; ask before recording someone; never use the models to make decisions about people.
 - **Limits:** acted speech, microphones and rooms, accents; the server sleeps when idle.
-- **Team:** links to the README (method, results, who did what) and the repo.
+- **Team:** who made it and when, and a link to the code on GitHub.
 
 ## Components
 
@@ -182,9 +189,9 @@ Each is shown next to the control it concerns.
 src/app.css                   colours, type and buttons for the whole site
 src/routes/
   +layout.svelte              header, footer, server status; GET /models once
-  +page.svelte                the app: record, take, verdict, look closer
+  +page.svelte                the app: record, take, verdict, behind the verdict
   evaluation/+page.svelte
-  how-it-works/+page.svelte
+  about/+page.svelte
 src/lib/
   api.ts                      GET /models, POST /predict, and their types
   models.svelte.ts            the server's models, shared; each model's colour and marker
@@ -194,8 +201,9 @@ src/lib/
   charts/                     Marker, EmotionBars, Spectrogram, LineChart, ScoreBar, UarChart,
                               ConfusionMatrix, colormap
   components/                 ExternalLink, RecordButton, UploadButton, FileDrop, SentencePrompt, Tape,
-                              TakePlayer, ModelSettings, ServerStatus, Verdict, Tabs,
-                              LookCloser, PitchLoudness, ModelNotes, ModelTable, ModelReport
+                              TakePlayer, ModelSettings, ServerStatus, Verdict, Expander,
+                              BehindTheVerdict, PitchLoudness, ModelNotes, ModelTable,
+                              ModelReport
   verdict.ts, metrics.ts,     the logic behind the charts, each with unit tests
   inputs.ts, languages.ts,
   modelFacts.ts, format.ts
@@ -236,5 +244,6 @@ All on `feature/web-app`, one commit per step, one pull request. Every step is b
 12. How it works page.
 13. `window_s` in predictions, shown on the tape.
 14. Styling.
+15. Review: settings always shown, stacked bars, a face by the verdict; About replaces How it works; "Behind the verdict" sections replace the Look closer tabs; a sentence per emotion; a second dummy model, in German and English.
 
 Nice-to-haves after that, if time allows.

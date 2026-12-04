@@ -25,8 +25,6 @@
 	let pointer: number | null = $state(null);
 </script>
 
-<p>How your voice moved: pitch is how high it was, loudness how strong.</p>
-
 <LineChart
 	title="Pitch"
 	values={pitch}
