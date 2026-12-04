@@ -9,12 +9,30 @@ export type Model = {
 	arch: string;
 	labels: string[];
 	uar?: number;
+	features: { duration_s: number }; // seconds of audio the model looks at; the manifest has more
+};
+
+/** One model's answer, as POST /predict gives it. */
+export type Prediction = {
+	id: string;
+	labels: string[];
+	probabilities: number[]; // one per label, in the same order
+	top_label: string;
+	spectrogram: number[][]; // what the model saw: one row per mel band, lowest first
 };
 
 /** Every model the server has loaded. */
 export async function getModels(): Promise<Model[]> {
 	const response = await callApi('/models');
 	return (await response.json()) as Model[];
+}
+
+/** Every model's prediction for a recording. */
+export async function predict(wav: Blob): Promise<Prediction[]> {
+	const form = new FormData();
+	form.append('audio', wav, 'recording.wav');
+	const response = await callApi('/predict', { method: 'POST', body: form });
+	return (await response.json()) as Prediction[];
 }
 
 /** Send a request to the API. Throws an error with a message to show if it fails. */
@@ -28,7 +46,18 @@ async function callApi(path: string, options?: RequestInit): Promise<Response> {
 	}
 
 	if (!response.ok) {
-		throw new Error(`The server answered ${response.status} ${response.statusText}.`);
+		throw new Error(await errorMessage(response));
 	}
 	return response;
+}
+
+/** The server's own explanation of an error, e.g. "Could not read the audio file.", if it gave one. */
+async function errorMessage(response: Response): Promise<string> {
+	try {
+		const body = (await response.json()) as { detail?: unknown };
+		if (typeof body.detail === 'string') return body.detail;
+	} catch {
+		// Not JSON, e.g. the plain "Content Too Large" for an upload over the size limit.
+	}
+	return `The server answered ${response.status} ${response.statusText}.`;
 }
