@@ -34,9 +34,7 @@
 		<nav>
 			<a href={resolve('/')} aria-current={current('/')}>Demo</a>
 			<a href={resolve('/evaluation')} aria-current={current('/evaluation')}>Evaluation</a>
-			<a href={resolve('/how-it-works')} aria-current={current('/how-it-works')}>
-				How it works
-			</a>
+			<a href={resolve('/about')} aria-current={current('/about')}>About</a>
 			<ExternalLink href={REPO_URL}>GitHub</ExternalLink>
 		</nav>
 	</div>

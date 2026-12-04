@@ -6,7 +6,7 @@
 	import ExternalLink from '#lib/components/ExternalLink.svelte';
 	import { factsOf } from '#lib/modelFacts.ts';
 	import { server, styleOf } from '#lib/models.svelte.ts';
-	import { README_URL, REPO_URL, TEAM, YEAR } from '#lib/site.ts';
+	import { REPO_URL, TEAM, YEAR } from '#lib/site.ts';
 
 	// From the voice to the verdict: a short name for the figure, and what happens.
 	const STEPS = [
@@ -55,11 +55,11 @@
 </script>
 
 <svelte:head>
-	<title>How it works · Voice Emotion Recognition</title>
+	<title>About · Voice Emotion Recognition</title>
 </svelte:head>
 
-<h1>How it works</h1>
-<p>From your voice to an emotion, step by step.</p>
+<h1>About</h1>
+<p>How the app turns your voice into an emotion, and what to keep in mind.</p>
 
 <section aria-labelledby="pipeline">
 	<h2 id="pipeline">From voice to verdict</h2>
@@ -163,10 +163,8 @@
 <section aria-labelledby="team">
 	<h2 id="team">The team</h2>
 	<p>
-		A student project on speech emotion recognition, made by {TEAM} in {YEAR}. The method, the
-		full results and who did what are in the <ExternalLink href={README_URL}>
-			README
-		</ExternalLink>; the code is on <ExternalLink href={REPO_URL}>GitHub</ExternalLink>.
+		A student project on speech emotion recognition, made by {TEAM} in {YEAR}. The source code
+		is on <ExternalLink href={REPO_URL}>GitHub</ExternalLink>.
 	</p>
 </section>
 
