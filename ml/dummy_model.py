@@ -64,6 +64,7 @@ def main() -> None:
         arch="CNN",
         labels=LABELS,
         features=config,
+        training="scratch",  # untrained, so it has no test results to report
     )
 
     print(f"Saved {MODEL_DIR}")

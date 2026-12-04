@@ -2,6 +2,7 @@
 	import type { Model, Prediction } from '#lib/api.ts';
 	import type { Sound } from '#lib/audio/sound.ts';
 	import Spectrogram from '#lib/charts/Spectrogram.svelte';
+	import ModelNotes from '#lib/components/ModelNotes.svelte';
 	import PitchLoudness from '#lib/components/PitchLoudness.svelte';
 	import Tabs from '#lib/components/Tabs.svelte';
 	import { inputGroups } from '#lib/inputs.ts';
@@ -16,7 +17,8 @@
 
 	const TABS = [
 		{ id: 'spectrogram', label: 'Spectrogram' },
-		{ id: 'voice', label: 'Pitch & loudness' }
+		{ id: 'voice', label: 'Pitch & loudness' },
+		{ id: 'models', label: 'Models' }
 	];
 	let selected = $state('spectrogram');
 
@@ -41,6 +43,8 @@
 				{/each}
 			{:else if tab === 'voice'}
 				<PitchLoudness {sound} emotion={verdictOf(predictions).label} />
+			{:else if tab === 'models'}
+				<ModelNotes {predictions} {models} />
 			{/if}
 		{/snippet}
 	</Tabs>

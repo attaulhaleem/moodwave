@@ -65,8 +65,13 @@ These settings are the `FeatureConfig` defaults; they and the mean/std are **per
 | `labels` | yes | Labels from section 1, in the order of the model's outputs |
 | `features` | yes | `mean` and `std`, plus any `FeatureConfig` setting that differs from the default |
 | `uar` | no | Test UAR, from 0 to 1 |
+| `training` | no | `scratch` (trained from scratch) or `transfer` (from a pretrained network) |
+| `accuracy`, `macro_f1` | no | Test accuracy and macro-F1, from 0 to 1 |
+| `confusion` | no | Test counts: one row per true label, one column per predicted label, both in the order of `labels` |
+| `evaluation` | no | How it was tested, in a sentence (e.g. "Speaker-independent: 4 held-out actors.") |
+| `test_speakers` | no | How many speakers the test set has |
 
-Other fields are allowed as notes; the app ignores them.
+The app shows the optional fields given, on the Evaluation page and next to each result. Other fields are allowed as notes; the app ignores them.
 
 ## 6. API
 

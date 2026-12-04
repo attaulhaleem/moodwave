@@ -1,7 +1,8 @@
 <script lang="ts">
 	import type { Model } from '#lib/api.ts';
-	import { count, percent } from '#lib/format.ts';
+	import { percent } from '#lib/format.ts';
 	import { ALL_LANGUAGES, languageName, languagesOf, modelsFor } from '#lib/languages.ts';
+	import { factsOf } from '#lib/modelFacts.ts';
 
 	type Props = {
 		models: Model[];
@@ -24,11 +25,10 @@
 		return `Listening with ${n} ${which}${n === 1 ? 'model' : 'models'}`;
 	});
 
-	/** A model's key facts, e.g. "CNN · 8 emotions · UAR 61 %". */
+	/** A model's key facts and test score, e.g. "CNN · from scratch · 8 emotions · UAR 61 %". */
 	function facts(model: Model): string {
-		const parts = [model.arch, count(model.labels.length, 'emotion')];
-		if (model.uar !== undefined) parts.push(`UAR ${percent(model.uar)}`);
-		return parts.join(' · ');
+		const uar = model.uar === undefined ? '' : ` · UAR ${percent(model.uar)}`;
+		return factsOf(model) + uar;
 	}
 </script>
 

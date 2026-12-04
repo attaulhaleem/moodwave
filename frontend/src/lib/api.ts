@@ -11,8 +11,15 @@ export type Model = {
 	corpora: string[];
 	arch: string;
 	labels: string[];
-	uar?: number;
 	features: Features;
+	// Optional test results, all on speakers the model never heard:
+	training?: 'scratch' | 'transfer'; // trained from scratch, or from a pretrained network
+	uar?: number; // unweighted average recall, from 0 to 1
+	accuracy?: number;
+	macro_f1?: number;
+	confusion?: number[][]; // counts: rows are true labels, columns predicted, in label order
+	evaluation?: string; // how it was tested, in a sentence
+	test_speakers?: number;
 };
 
 /** How a model turns sound into its input spectrogram. The server sends a few more settings. */

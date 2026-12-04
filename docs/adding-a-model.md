@@ -50,7 +50,14 @@ write_manifest(
     arch="CNN",
     labels=["neutral", "calm", "happiness", "sadness"],  # in the order of the outputs
     features=config,  # the FeatureConfig you trained with
-    uar=0.61,  # optional
+    # Optional test results, shown in the app:
+    uar=0.61,
+    training="scratch",  # or "transfer"
+    accuracy=0.64,
+    macro_f1=0.60,
+    confusion=confusion_matrix(y_true, y_pred).tolist(),  # sklearn.metrics, on output indices
+    evaluation="Speaker-independent: 4 held-out actors.",
+    test_speakers=4,
 )
 ```
 
