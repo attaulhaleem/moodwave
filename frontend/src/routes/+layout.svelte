@@ -4,7 +4,7 @@
 	import { page } from '$app/state';
 	import favicon from '#lib/assets/favicon.svg';
 	import { loadModels } from '#lib/models.svelte.ts';
-	import ServerStatus from '#lib/ServerStatus.svelte';
+	import ServerStatus from '#lib/components/ServerStatus.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();

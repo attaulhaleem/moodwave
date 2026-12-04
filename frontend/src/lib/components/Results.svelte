@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Model, Prediction } from '#lib/api.ts';
-	import Spectrogram from '#lib/Spectrogram.svelte';
+	import Spectrogram from '#lib/components/Spectrogram.svelte';
 
 	let { predictions, models }: { predictions: Prediction[]; models: Model[] } = $props();
 
