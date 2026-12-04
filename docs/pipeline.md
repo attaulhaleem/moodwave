@@ -79,7 +79,7 @@ The app shows the optional fields given, on the Evaluation page and next to each
 |---|---|
 | `GET /health` | Liveness check |
 | `GET /models` | All manifests, each with its `id` (the folder name) and every `features` setting (defaults filled in), used by the frontend to build its menus |
-| `POST /predict` | A WAV upload, plus optional `model_ids` or `language` (picks the models whose `languages` include it). Returns, per model: labels, probabilities, top label, and the spectrogram the model saw |
+| `POST /predict` | A WAV upload, plus optional `model_ids` or `language` (picks the models whose `languages` include it). Returns, per model: labels, probabilities, top label, the spectrogram the model saw, and `window_s`: where in the upload that spectrogram comes from (start and end, in seconds) |
 
 At startup, a model that breaks sections 4–5 is skipped, with the reason in the log.
 

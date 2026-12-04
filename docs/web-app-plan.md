@@ -109,7 +109,7 @@ The intro shrinks to one line, so the button, tape and verdict fit on one screen
 
 - **Verdict:** the emotion most models put first; a tie goes to the higher average probability. If they disagree: "2 of 3 models · 1 hears fear". With one model: its emotion and probability.
 - **Dot plot:** one row per emotion, one mark per model at its probability; hover a mark for the exact value. A model that doesn't know an emotion has no mark in its row.
-- `[ ]` on the tape, marking the 3 s the models heard, is not built yet (step 13).
+- `[ ]` on the tape outlines what the models heard, and the rest of the take fades. It comes from `window_s` in each prediction.
 - Changing the models after a take shows **Analyse again**: it reuses the take.
 - The verdict is announced to screen readers.
 
@@ -208,7 +208,7 @@ src/lib/
 | Change | Needed for | Note |
 |---|---|---|
 | Optional manifest fields: `training` (`scratch` or `transfer`), `accuracy`, `macro_f1`, `confusion` (counts, true × predicted, in label order), `evaluation` (text), `test_speakers` | Models tab, Evaluation page | Done: documented in `docs/pipeline.md` §5 and checked by `check_manifest`. `GET /models` passes them through. |
-| *Proposed:* each prediction gives `window_s: [start, end]`, where its 3 s sit in the take | `[ ]` on the tape | Not built: a small change to `core.features` with the same outputs, which needs team agreement first |
+| Each prediction gives `window_s: [start, end]`, where its input sits in the take, in seconds | `[ ]` on the tape | Done: `input_window` in `core.features` shares its cut points with `trim_silence` and `fix_length`, so the model input is unchanged. A test checks the window makes exactly the model input. |
 
 ## Nice-to-haves
 
@@ -220,7 +220,7 @@ src/lib/
 
 ## Steps
 
-All on `feature/web-app`, one commit per step, one pull request. Every step is built except 13.
+All on `feature/web-app`, one commit per step, one pull request. Every step is built.
 
 1. Routes and layout: header, footer, three pages, shared `GET /models`, server status line.
 2. The app's skeleton: before, recording and after a take, with every message; today's components inside.
@@ -234,7 +234,7 @@ All on `feature/web-app`, one commit per step, one pull request. Every step is b
 10. Manifest metrics (pipeline rules, `check_manifest`, dummy model), then the Models tab.
 11. Evaluation page.
 12. How it works page.
-13. *Proposed, not built:* `window_s` in predictions, shown on the tape.
+13. `window_s` in predictions, shown on the tape.
 14. Styling.
 
 Nice-to-haves after that, if time allows.

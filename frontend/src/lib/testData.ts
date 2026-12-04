@@ -1,5 +1,5 @@
 // Small models and predictions for unit tests.
-import type { Features, Model, Prediction } from '#lib/api.ts';
+import type { Features, Model, Prediction, Window } from '#lib/api.ts';
 
 /** The models' default feature settings. */
 export const FEATURES: Features = {
@@ -25,8 +25,12 @@ export function makeModel(id: string, languages: string[], extra: Partial<Model>
 	};
 }
 
-/** A prediction from probabilities by label, e.g. { anger: 0.7, fear: 0.3 }. */
-export function makePrediction(id: string, probabilities: Record<string, number>): Prediction {
+/** A prediction from probabilities by label, e.g. { anger: 0.7, fear: 0.3 }, heard from 0 to 3 s. */
+export function makePrediction(
+	id: string,
+	probabilities: Record<string, number>,
+	window: Window = [0, 3]
+): Prediction {
 	const labels = Object.keys(probabilities);
 	const values = Object.values(probabilities);
 	return {
@@ -34,6 +38,7 @@ export function makePrediction(id: string, probabilities: Record<string, number>
 		labels,
 		probabilities: values,
 		top_label: labels[values.indexOf(Math.max(...values))],
-		spectrogram: []
+		spectrogram: [],
+		window_s: window
 	};
 }

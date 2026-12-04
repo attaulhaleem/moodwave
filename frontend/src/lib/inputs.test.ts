@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inputGroups } from '#lib/inputs.ts';
+import { heardWindows, inputGroups } from '#lib/inputs.ts';
 import { FEATURES, makeModel, makePrediction } from '#lib/testData.ts';
 
 describe('inputGroups', () => {
@@ -21,5 +21,24 @@ describe('inputGroups', () => {
 
 	it("skips a prediction whose model isn't known", () => {
 		expect(inputGroups(predictions, [cnn])).toHaveLength(1);
+	});
+});
+
+describe('heardWindows', () => {
+	it('lists each stretch the models heard once', () => {
+		const predictions = [
+			makePrediction('cnn', { anger: 1 }, [0.5, 3.5]),
+			makePrediction('resnet', { anger: 1 }, [0.501, 3.501]),
+			makePrediction('long', { anger: 1 }, [0, 4])
+		];
+		expect(heardWindows(predictions)).toEqual([
+			[0.5, 3.5],
+			[0, 4]
+		]);
+	});
+
+	it('skips an answer from a server too old to give its window', () => {
+		const old = { ...makePrediction('cnn', { anger: 1 }), window_s: undefined };
+		expect(heardWindows([old])).toEqual([]);
 	});
 });

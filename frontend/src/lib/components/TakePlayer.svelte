@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Window } from '#lib/api.ts';
 	import type { Sound } from '#lib/audio/sound.ts';
 	import Tape from '#lib/components/Tape.svelte';
 	import { seconds } from '#lib/format.ts';
@@ -8,8 +9,9 @@
 		live: boolean; // still recording
 		enough: number; // the seconds the models hear
 		url: string | null; // the take's file, once there is one to play
+		heard: Window[]; // the stretches the models heard, once there are results
 	};
-	let { sound, live, enough, url }: Props = $props();
+	let { sound, live, enough, url, heard }: Props = $props();
 
 	let audio: HTMLAudioElement | undefined = $state();
 	let paused = $state(true);
@@ -49,7 +51,7 @@
 		</button>
 	{/if}
 	<div class="tape">
-		<Tape {sound} {live} {enough} {playhead} />
+		<Tape {sound} {live} {enough} {playhead} {heard} />
 	</div>
 </div>
 

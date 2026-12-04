@@ -9,6 +9,7 @@
 	import TakePlayer from '#lib/components/TakePlayer.svelte';
 	import UploadButton from '#lib/components/UploadButton.svelte';
 	import Verdict from '#lib/components/Verdict.svelte';
+	import { heardWindows } from '#lib/inputs.ts';
 	import { languagesOf, preferredLanguage } from '#lib/languages.ts';
 	import { server } from '#lib/models.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
@@ -22,6 +23,8 @@
 		!noModelChosen && (session.phase === 'ready' || session.phase === 'done')
 	);
 	let hasResults = $derived(session.phase === 'done' && session.predictions.length > 0);
+	// The stretches of the take the models heard, marked on the tape.
+	let heard = $derived(hasResults ? heardWindows(session.predictions) : []);
 	// After a failed analysis, or a change of models, the same take can be analysed again.
 	let canAnalyseAgain = $derived(
 		session.phase === 'done' && (session.error !== '' || session.modelsChanged)
@@ -102,6 +105,7 @@
 			live={session.phase === 'recording'}
 			enough={speechSeconds}
 			url={session.take?.url ?? null}
+			{heard}
 		/>
 		{#if canAnalyseAgain}
 			<button class="again" onclick={() => session.analyse()}>Analyse again</button>

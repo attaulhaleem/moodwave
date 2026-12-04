@@ -7,7 +7,7 @@ from pathlib import Path
 
 import torch
 
-from core.features import FeatureConfig, preprocess
+from core.features import FeatureConfig, input_window, preprocess
 from core.manifest import MANIFEST_FILE, check_manifest
 
 MODEL_FILE = "model.pt2"
@@ -63,6 +63,7 @@ def predict(model: Model, waveform: torch.Tensor) -> dict:
 
     probabilities = torch.softmax(logits, dim=0)
     labels = model.manifest["labels"]
+    start, end = input_window(waveform, model.config)
     return {
         "id": model.id,
         "labels": labels,
@@ -70,6 +71,7 @@ def predict(model: Model, waveform: torch.Tensor) -> dict:
         "top_label": labels[int(probabilities.argmax())],
         # One row per mel band, lowest first. Rounded to keep the response small.
         "spectrogram": spectrogram[0, 0].double().round(decimals=2).tolist(),
+        "window_s": [round(start, 3), round(end, 3)],
     }
 
 

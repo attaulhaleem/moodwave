@@ -39,7 +39,10 @@ export type Prediction = {
 	probabilities: number[]; // one per label, in the same order
 	top_label: string;
 	spectrogram: number[][]; // what the model saw: one row per mel band, lowest first
+	window_s?: Window; // where in the take that spectrogram comes from; older servers leave it out
 };
+/** A stretch of a take: its start and end, in seconds. */
+export type Window = [start: number, end: number];
 
 /** Every model the server has loaded. */
 export async function getModels(): Promise<Model[]> {

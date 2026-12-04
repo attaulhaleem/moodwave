@@ -32,8 +32,8 @@
 		{#snippet panel(tab: string)}
 			{#if tab === 'spectrogram'}
 				<p>
-					What the models heard: the middle of your take, once the silence at both ends is
-					trimmed, with pitch on the mel scale, spaced the way we hear it.
+					What the models heard, outlined on your take above: its middle, once the silence
+					at both ends is trimmed, with pitch on the mel scale, spaced the way we hear it.
 				</p>
 				{#each groups as group (group.prediction.id)}
 					{#if groups.length > 1}
