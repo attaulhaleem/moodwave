@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { getModels, predict, type Model, type Prediction } from '#lib/api.ts';
+	import ModelPicker from '#lib/ModelPicker.svelte';
 	import Recorder from '#lib/Recorder.svelte';
 	import Results from '#lib/Results.svelte';
 
 	let models: Model[] = $state([]);
+	let selectedIds: string[] = $state([]);
 	let loading = $state(true);
 	let errorMessage = $state('');
 	let audioUrl = $state('');
@@ -24,7 +26,7 @@
 		analysisError = '';
 		predictions = [];
 		try {
-			predictions = await predict(wav);
+			predictions = await predict(wav, selectedIds);
 		} catch (error) {
 			analysisError = error instanceof Error ? error.message : String(error);
 		}
@@ -53,16 +55,15 @@
 	<p>The server has no models loaded.</p>
 {:else}
 	<h2>Models</h2>
-	<ul>
-		{#each models as model (model.id)}
-			<li>{model.display_name} ({model.languages.join(', ')})</li>
-		{/each}
-	</ul>
+	<ModelPicker {models} bind:selectedIds />
 
 	<h2>Record</h2>
 	<p>Press Record and say one short sentence with feeling, about {speechSeconds} seconds long.</p>
 	<!-- No new recording until this one's results are in, so they can't arrive out of order. -->
-	<Recorder onrecorded={analyse} disabled={analysing} />
+	<Recorder onrecorded={analyse} disabled={analysing || selectedIds.length === 0} />
+	{#if selectedIds.length === 0}
+		<p>Choose at least one model to record.</p>
+	{/if}
 	{#if audioUrl}
 		<!-- Plays back exactly the file that was sent for analysis. -->
 		<audio controls src={audioUrl}></audio>
