@@ -46,7 +46,11 @@
 			{#if groups.length > 1}
 				<h3>{group.names.join(', ')}</h3>
 			{/if}
-			<Spectrogram values={group.prediction.spectrogram} features={group.features} />
+			<Spectrogram
+				values={group.prediction.spectrogram}
+				features={group.features}
+				start={group.prediction.window_s?.[0] ?? 0}
+			/>
 		{/each}
 	</Expander>
 

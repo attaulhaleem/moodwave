@@ -37,8 +37,10 @@ export function paintColumn(
 	table: Uint8ClampedArray
 ): void {
 	const height = values.length;
+	const span = range.high - range.low;
 	for (let band = 0; band < height; band++) {
-		const level = (values[band] - range.low) / (range.high - range.low);
+		// A flat picture, all one value, gets the quietest colour.
+		const level = span > 0 ? (values[band] - range.low) / span : 0;
 		const entry = Math.round(Math.min(1, Math.max(0, level)) * (TABLE_SIZE - 1)) * 3;
 		const pixel = ((height - 1 - band) * image.width + x) * 4;
 		image.data.set([table[entry], table[entry + 1], table[entry + 2], 255], pixel);

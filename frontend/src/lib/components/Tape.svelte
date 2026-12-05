@@ -1,7 +1,13 @@
 <script lang="ts">
 	import { melPosition } from '#lib/analysis/mel.ts';
 	import type { Window } from '#lib/api.ts';
-	import { BANDS, HOP_SECONDS, MAX_HZ, SpectrogramMaker } from '#lib/analysis/spectrogram.ts';
+	import {
+		BANDS,
+		FLOOR_DB,
+		HOP_SECONDS,
+		MAX_HZ,
+		SpectrogramMaker
+	} from '#lib/analysis/spectrogram.ts';
 	import { MAX_SECONDS } from '#lib/audio/microphone.ts';
 	import type { Sound } from '#lib/audio/sound.ts';
 	import { colourTable, paintColumn, type Range } from '#lib/charts/colormap.ts';
@@ -74,7 +80,8 @@
 		const count = Math.min(COLUMNS, maker.columnCount(sound.length));
 		const columns = Array.from({ length: count }, (_, i) => maker.column(sound.samples, i));
 		const loudest = Math.max(...columns.map((column) => Math.max(...column)));
-		const range = { low: loudest - SHOWN_DB, high: loudest };
+		// A silent take has no loud moment to scale to: the fixed range draws it blank.
+		const range = loudest > FLOOR_DB ? { low: loudest - SHOWN_DB, high: loudest } : LIVE_RANGE;
 		columns.forEach((column, x) => paintColumn(image, x, column, range, table));
 		context.putImageData(image, 0, 0);
 		elapsed = sound.duration;

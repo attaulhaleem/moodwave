@@ -7,8 +7,9 @@
 	type Props = {
 		values: number[][]; // the model's input: one row per mel band, lowest first, standardised
 		features: Features; // how the model made it
+		start: number; // where in the take the picture begins, in seconds
 	};
-	let { values, features }: Props = $props();
+	let { values, features, start }: Props = $props();
 
 	const SHOWN_DB = 80; // the 80 dB below the loudest value; anything quieter looks silent
 	const FREQUENCY_TICKS = [500, 1000, 2000, 4000];
@@ -22,13 +23,25 @@
 	let maxHz = $derived(features.sample_rate / 2);
 	let frameSeconds = $derived(features.hop_length / features.sample_rate);
 	let totalSeconds = $derived(frames * frameSeconds);
-	let timeTicks = $derived(
-		Array.from({ length: Math.floor(totalSeconds) + 1 }, (_, second) => second)
-	);
+	// Whole seconds of the take, counted as on the tape.
+	let timeTicks = $derived.by(() => {
+		const ticks: number[] = [];
+		for (let second = Math.ceil(start); second <= start + totalSeconds; second++) {
+			ticks.push(second);
+		}
+		return ticks;
+	});
 	let range = $derived.by(() => {
-		const all = db.flat();
-		const high = Math.max(...all);
-		return { low: Math.max(Math.min(...all), high - SHOWN_DB), high };
+		// A loop, as Math.max(...values) fails in Safari for tens of thousands of values.
+		let low = Infinity;
+		let high = -Infinity;
+		for (const row of db) {
+			for (const value of row) {
+				low = Math.min(low, value);
+				high = Math.max(high, value);
+			}
+		}
+		return { low: Math.max(low, high - SHOWN_DB), high };
 	});
 
 	let canvas: HTMLCanvasElement | undefined = $state();
@@ -99,8 +112,8 @@
 		<div class="times" aria-hidden="true">
 			{#each timeTicks as second (second)}
 				<span
-					class:end={second / totalSeconds > 0.97}
-					style:left="{(second / totalSeconds) * 100}%"
+					class:end={(second - start) / totalSeconds > 0.97}
+					style:left="{((second - start) / totalSeconds) * 100}%"
 				>
 					{second} s
 				</span>
@@ -110,7 +123,7 @@
 
 	<p class="readout" aria-hidden="true">
 		{#if pointer}
-			{seconds(pointer.frame * frameSeconds)} ·
+			{seconds(start + pointer.frame * frameSeconds)} ·
 			{frequency(bandCentre(pointer.band, bands, maxHz))} ·
 			{decibels(db[pointer.band][pointer.frame])}
 		{:else}
