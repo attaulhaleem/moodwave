@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { count, decibels, frequency, percent, seconds } from '#lib/format.ts';
+import { count, decibels, fraction, frequency, percent, seconds } from '#lib/format.ts';
 
 describe('format', () => {
 	it('writes numbers with a unit that stays on the same line', () => {
 		expect(percent(0.613)).toBe('61 %');
 		expect(seconds(4.25)).toBe('4.3 s');
+	});
+
+	it('writes a share as a number from 0 to 1 with two decimals', () => {
+		expect(fraction(0.613)).toBe('0.61');
+		expect(fraction(1)).toBe('1.00');
 	});
 
 	it('counts with the right noun', () => {

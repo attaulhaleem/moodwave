@@ -28,7 +28,10 @@
 </svelte:head>
 
 <h1>Evaluation</h1>
-<p>Each model was tested on voices it never heard in training. Pick one to see how it did.</p>
+<p>
+	Each model was tested on voices it never heard in training. Click a model's name to see its
+	details below.
+</p>
 
 {#if server.status === 'ready' && models.length === 0}
 	<p>The server has no models loaded.</p>

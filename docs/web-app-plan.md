@@ -161,13 +161,13 @@ Each is shown next to the control it concerns.
 ┌──────────────────────────────────────────────────────────────┐
 │ Evaluation                                                   │
 │ Each model was tested on voices it never heard in training.  │
-│ Pick one to see how it did.                                  │
+│ Click a model's name to see its details below.               │
 │                                                              │
 │ Model  Training  Languages  Emotions  UAR  Accuracy  Macro-F1│
-│ CNN (RAVDESS)   …one row per model; names look like links    │
+│ CNN (RAVDESS)   …one row per model; names underlined as links│
 │                                                              │
 │ The main score is UAR, unweighted average recall: …          │
-│ UAR by language           ¦ What random guessing would score │
+│ UAR by language                               ¦ Random guess │
 │                               0 %       50 %       100 %     │
 │ English                                                      │
 │ ● CNN (RAVDESS)               ▇▇▇▇▇¦▇▇▇▇▇▇░░░░░░░░   61 %    │
@@ -175,14 +175,14 @@ Each is shown next to the control it concerns.
 │                                                              │
 │ ● CNN (RAVDESS)                                              │
 │   How it was tested · N test speakers                        │
-│   UAR 61 %   Accuracy 64 %   Macro-F1 59 %   Guessing 13 %   │
-│   Mix-ups: confusion heatmap (row %)                         │
+│   UAR 61 %  Accuracy 64 %  Macro-F1 59 %  Random guess 13 %  │
+│   Confusion matrix: heatmap, rows add up to 1                │
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- The table of every model comes first. A model's name looks like a link; a click shows its details below and scrolls to them if they are out of sight. The chosen row is tinted.
+- The table of every model comes first. A model's name looks like a link; a click shows its details below and scrolls to them if they are out of sight. The chosen row is marked by a bar at its left edge and a bold name; rows are not tinted, so it can't be mistaken for striping.
 - The table fits the page; corpora are in each model's details.
-- UAR is explained once, in plain words: "the share of clips a model got right for each emotion, averaged over its emotions". The chart's key names the dashed mark on each bar: what random guessing would score.
+- UAR is explained once, in plain words: "the share of clips a model got right for each emotion, averaged over its emotions". The chart's key names the dashed mark on each bar: "Random guess".
 - Bars are grouped by language, best first; a missing metric shows "–".
 - The heatmap's outlined diagonal is each emotion's hit rate, so it needs no separate recall chart. Hovering a cell reads out the counts.
 

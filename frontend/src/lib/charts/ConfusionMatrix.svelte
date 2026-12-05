@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { RAMP_STEPS, rampStep } from '#lib/charts/colormap.ts';
-	import { percent } from '#lib/format.ts';
+	import { fraction } from '#lib/format.ts';
 	import { rowShares } from '#lib/metrics.ts';
 
 	type Props = {
@@ -14,10 +14,10 @@
 
 	let shares = $derived(rowShares(confusion));
 	// The cell under the pointer, which the readout describes.
-	let hovered: { spoken: number; said: number } | null = $state(null);
+	let hovered: { actual: number; predicted: number } | null = $state(null);
 
-	function rowTotal(spoken: number): number {
-		return confusion[spoken].reduce((total, n) => total + n, 0);
+	function rowTotal(actual: number): number {
+		return confusion[actual].reduce((total, n) => total + n, 0);
 	}
 </script>
 
@@ -26,29 +26,29 @@
 		<thead>
 			<tr>
 				<td></td>
-				<th scope="colgroup" colspan={labels.length}>Said</th>
+				<th scope="colgroup" colspan={labels.length}>Predicted</th>
 			</tr>
 			<tr>
-				<th scope="col" class="corner">Spoken</th>
+				<th scope="col" class="corner">Actual</th>
 				{#each labels as label (label)}
 					<th scope="col">{label}</th>
 				{/each}
 			</tr>
 		</thead>
 		<tbody>
-			{#each labels as label, spoken (label)}
+			{#each labels as label, actual (label)}
 				<tr>
 					<th scope="row">{label}</th>
-					{#each shares[spoken] as share, said (said)}
+					{#each shares[actual] as share, predicted (predicted)}
 						{@const step = rampStep(share)}
 						<td
 							style:background="var(--ramp-{step})"
 							class:dark={step >= FIRST_DARK_STEP}
-							class:diagonal={spoken === said}
-							onpointerenter={() => (hovered = { spoken, said })}
+							class:diagonal={actual === predicted}
+							onpointerenter={() => (hovered = { actual, predicted })}
 							onpointerleave={() => (hovered = null)}
 						>
-							{confusion[spoken][said] > 0 ? percent(share) : ''}
+							{confusion[actual][predicted] > 0 ? fraction(share) : ''}
 						</td>
 					{/each}
 				</tr>
@@ -59,19 +59,24 @@
 	<figcaption>
 		<span class="readout" aria-hidden="true">
 			{#if hovered}
-				{@const { spoken, said } = hovered}
-				Spoken {labels[spoken]}, said {labels[said]}: {confusion[spoken][said]} of
-				{rowTotal(spoken)} clips ({percent(shares[spoken][said])})
+				{@const { actual, predicted } = hovered}
+				{@const clips = confusion[actual][predicted]}
+				{@const share = fraction(shares[actual][predicted])}
+				Actual {labels[actual]}, predicted {labels[predicted]}: {clips} of
+				{rowTotal(actual)} clips ({share})
 			{:else}
-				Each row is the emotion spoken, split by what the model said. The outlined diagonal
-				is each emotion's hit rate.
+				{@const first = labels[0]}
+				{@const right = fraction(shares[0][0])}
+				Each row adds up to 1. For example, of the {first} clips, {right} were predicted
+				{first}. The outlined diagonal is where the model was right.
 			{/if}
 		</span>
 		<span class="legend" aria-hidden="true">
+			<small>0</small>
 			{#each Array.from({ length: RAMP_STEPS }, (_, step) => step) as step (step)}
 				<span style:background="var(--ramp-{step})"></span>
 			{/each}
-			<small>0 % to 100 % of the row</small>
+			<small>1</small>
 		</span>
 	</figcaption>
 </figure>
@@ -140,7 +145,7 @@
 	}
 
 	.legend small {
-		margin-left: 0.5rem;
+		margin: 0 0.4rem;
 		font-size: inherit;
 	}
 </style>

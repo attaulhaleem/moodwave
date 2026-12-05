@@ -30,7 +30,7 @@
 		UAR by language
 		<!-- The key to the dashed mark on each bar. -->
 		<span class="key">
-			<span class="tick" aria-hidden="true"></span>What random guessing would score
+			<span class="tick" aria-hidden="true"></span>Random guess
 		</span>
 	</figcaption>
 	<!-- Name, bar and value side by side; on a narrow screen the name sits above the other two. -->

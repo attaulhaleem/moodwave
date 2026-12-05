@@ -15,7 +15,7 @@
 		{ name: 'UAR', value: model.uar },
 		{ name: 'Accuracy', value: model.accuracy },
 		{ name: 'Macro-F1', value: model.macro_f1 },
-		{ name: 'Guessing', value: chanceOf(model) }
+		{ name: 'Random guess', value: chanceOf(model) }
 	]);
 </script>
 
@@ -40,7 +40,7 @@
 		{/each}
 	</dl>
 
-	<h3>Mix-ups</h3>
+	<h3>Confusion matrix</h3>
 	{#if model.confusion}
 		<ConfusionMatrix labels={model.labels} confusion={model.confusion} />
 	{:else}

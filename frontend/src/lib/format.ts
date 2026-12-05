@@ -6,6 +6,11 @@ export function percent(share: number): string {
 	return `${Math.round(share * 100)}${NARROW_SPACE}%`;
 }
 
+/** A share from 0 to 1 with two decimals, e.g. '0.61' for 0.613. */
+export function fraction(share: number): string {
+	return share.toFixed(2);
+}
+
 /** Seconds with one decimal, e.g. '4.2 s'. */
 export function seconds(value: number): string {
 	return `${value.toFixed(1)}${NARROW_SPACE}s`;

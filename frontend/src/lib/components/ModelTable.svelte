@@ -92,7 +92,7 @@
 		padding-right: 0.5rem;
 	}
 
-	/* A model's name looks like a link, since a click shows its details. */
+	/* A model's name is an underlined link, since a click shows its details. */
 	button {
 		padding: 0;
 		border: none;
@@ -100,26 +100,30 @@
 		color: var(--accent);
 		font: inherit;
 		text-align: left;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 		cursor: pointer;
 	}
 
 	button:hover {
-		text-decoration: underline;
+		text-decoration-thickness: 2px;
 	}
 
-	/* The model shown below: its row is tinted, and its name is plain bold text. */
-	.selected {
-		background: color-mix(in srgb, var(--accent) 7%, transparent);
+	/* The model shown below: a bar at its row's left edge, and its name in plain bold. */
+	.selected th:first-child {
+		box-shadow: inset 3px 0 0 var(--accent);
 	}
 
 	.selected button {
 		color: var(--text);
 		font-weight: 600;
+		text-decoration: none;
+		cursor: default;
 	}
 
-	/* Room between the tint's edges and the text, at both ends, with the header lined up. */
+	/* Room for the bar before each name, with the header lined up. */
 	th:first-child {
-		padding-left: 0.5rem;
+		padding-left: 0.6rem;
 	}
 
 	abbr {
