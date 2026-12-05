@@ -1,4 +1,4 @@
-# Builds the frontend and publishes it on GitHub Pages: https://attaulhaleem.github.io/voice-emotion-recognition/
+# Builds the frontend and publishes it on GitHub Pages: https://attaulhaleem.github.io/moodwave/
 name: Pages
 
 on:
