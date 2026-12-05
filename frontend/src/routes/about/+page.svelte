@@ -63,7 +63,7 @@
 <p>How {APP_NAME} turns your voice into an emotion, and what to keep in mind.</p>
 
 <section aria-labelledby="pipeline">
-	<h2 id="pipeline">From voice to verdict</h2>
+	<h2 id="pipeline">Pipeline</h2>
 	<ol class="flow" aria-hidden="true">
 		{#each STEPS as step (step.name)}
 			<li><span>{step.name}</span></li>
@@ -77,7 +77,7 @@
 </section>
 
 <section aria-labelledby="models">
-	<h2 id="models">The models</h2>
+	<h2 id="models">Models</h2>
 	{#each kinds as kind (kind.title)}
 		<h3>{kind.title}</h3>
 		{#if kind.text}<p>{kind.text}</p>{/if}
@@ -96,7 +96,7 @@
 </section>
 
 <section aria-labelledby="testing">
-	<h2 id="testing">Honest testing</h2>
+	<h2 id="testing">Testing</h2>
 	<ul>
 		<li>
 			No speaker is in both the training and the test data, so the scores say how a model does
@@ -115,7 +115,7 @@
 </section>
 
 <section aria-labelledby="cues">
-	<h2 id="cues">How emotions tend to sound</h2>
+	<h2 id="cues">Emotions</h2>
 	<p>
 		Typical cues in acted speech. Real voices vary a lot, from person to person and moment to
 		moment.
@@ -147,19 +147,16 @@
 </section>
 
 <section aria-labelledby="privacy">
-	<h2 id="privacy">Privacy and fair use</h2>
+	<h2 id="privacy">Privacy</h2>
 	<ul>
 		<li>Your recording is sent to the server, analysed in memory and never stored.</li>
 		<li>Ask before you record someone else.</li>
-		<li>
-			The models guess from short, acted clips. Don't use them to judge how a real person
-			feels, and never to make decisions about people.
-		</li>
+		<li>Never use it to make decisions about people.</li>
 	</ul>
 </section>
 
 <section aria-labelledby="team">
-	<h2 id="team">The team</h2>
+	<h2 id="team">Team</h2>
 	<p>
 		{APP_NAME} is a student project on speech emotion recognition, made by <Team /> in {YEAR}.
 		The source code is on <ExternalLink href={REPO_URL}>GitHub</ExternalLink>.
