@@ -89,7 +89,7 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 - The ring around the button follows the voice's loudness.
 - **The tape:** a spectrogram (0–8 kHz) that grows from left to right as you speak, across a fixed 10-s width. The 3-s mark ticks once there is enough speech.
 - Recording stops itself at 10 s, and the take is sent as soon as it stops.
-- The take has no holes: a block of pure digital silence is the browser filling in when its audio thread runs short, not sound, so it is skipped. The audio runs at the browser's own rate, which makes that rarer.
+- The take has no holes: a short run of pure digital silence (up to 0.2 s) is the browser filling in when its audio thread runs short, not sound, so it is skipped. Longer silence, as from a muted microphone, is kept. The audio runs at the browser's own rate, which makes that rarer.
 
 ### After a take
 
@@ -207,7 +207,7 @@ src/app.css                   colours, type and buttons for the whole site
 src/routes/
   +layout.svelte              header, footer, server status; GET /models once
   +page.svelte                the app: record, take, verdict, details
-  models/+page.svelte
+  evaluation/+page.svelte     the models' test results: table, UAR chart, one model's report
   about/+page.svelte
 src/lib/
   api.ts                      GET /models, POST /predict, and their types
@@ -232,7 +232,7 @@ src/lib/
 
 | Change | Needed for | Note |
 |---|---|---|
-| Optional manifest fields: `training` (`scratch` or `transfer`), `accuracy`, `macro_f1`, `confusion` (counts, true × predicted, in label order), `evaluation` (text), `test_speakers` | Details, Evaluation page | Done: documented in `docs/pipeline.md` §5 and checked by `check_manifest`. `GET /models` passes them through. |
+| Optional manifest fields: `training` (`scratch` or `transfer`), `accuracy`, `macro_f1`, `confusion` (counts, true × predicted, in label order), `evaluation` (text), `test_speakers` | Details, Evaluation page | Done: documented in `docs/pipeline.md` §5 and checked by `check_manifest`; at startup, a malformed one is left out with a warning. `GET /models` passes them through. |
 | Each prediction gives `window_s: [start, end]`, where its input sits in the take, in seconds | `[ ]` on the tape | Done: `input_window` in `core.features` shares its cut points with `trim_silence` and `fix_length`, so the model input is unchanged. A test checks the window makes exactly the model input. |
 
 ## Nice-to-haves
