@@ -1,6 +1,6 @@
-# Web app plan
+# Web app
 
-The structure and behaviour of the GUI, as built on `feature/web-app`.
+How the app in `frontend/` looks and behaves.
 
 ## Requirements
 
@@ -89,6 +89,7 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 - The ring around the button follows the voice's loudness.
 - **The tape:** a spectrogram (0–8 kHz) that grows from left to right as you speak, across a fixed 10-s width. The 3-s mark ticks once there is enough speech.
 - Recording stops itself at 10 s, and the take is sent as soon as it stops.
+- While the browser asks for the microphone, pressing the button again cancels. Leaving the page turns the microphone off.
 - The take has no holes: a short run of pure digital silence (up to 0.2 s) is the browser filling in when its audio thread runs short, not sound, so it is skipped. Longer silence, as from a muted microphone, is kept. The audio runs at the browser's own rate, which makes that rarer.
 
 ### After a take
@@ -127,7 +128,7 @@ The intro shrinks to one line, so the button, tape and verdict fit on one screen
 - **Verdict:** the emotion most models put first; a tie goes to the higher average probability. If they disagree: "2 of 3 models · 1 hears fear". With one model: its emotion and probability. A face for the emotion stands beside it.
 - **Bars:** "All emotions": one row per emotion, its bar the models' average. Each colour is one model's part of it (its probability over the number of models); hover a part for that model's own probability. The longest bar fills the row. A model that doesn't know an emotion has no part in its row.
 - `[ ]` on the tape outlines what the models heard, and the rest of the take fades. It comes from `window_s` in each prediction.
-- Changing the models after a take shows **Analyse again**: it reuses the take.
+- Changing the models after a take, or a failed analysis, shows **Analyse again**: it reuses the take.
 - The verdict is announced to screen readers.
 
 ### Details
@@ -136,7 +137,7 @@ Three sections under the verdict, each a title and a one-line summary. All start
 
 | Section | Shows | From |
 |---|---|---|
-| Spectrogram | 3 s × 64 mel bands, time and Hz axes, dB colour bar, hover readout (time · Hz · dB) | `spectrogram` in `POST /predict`; dB = value × `std` + `mean` |
+| Spectrogram | 3 s × 64 mel bands, time (in the take) and Hz axes, dB colour bar, hover readout (time · Hz · dB) | `spectrogram` in `POST /predict`; dB = value × `std` + `mean` |
 | Pitch and loudness | Pitch (Hz) and loudness (dB) over the take; median pitch, pitch range, speaking time. One line on how the verdict's emotion usually sounds, e.g. "Anger: loud, fast, high and varied pitch" | Computed in the browser from the take, for display only |
 | Models | Per model: its facts, its top 3 emotions, "When it says anger, it is right 64 % of the time on voices it never heard. Otherwise, the voice was most often fear.", and a UAR bar with a dashed tick at chance | Predictions and manifest metrics |
 
@@ -152,6 +153,8 @@ Each is shown next to the control it concerns.
 | No model chosen | Choose at least one model. |
 | Microphone blocked | Microphone access is blocked. Allow it in the browser, or upload a file. |
 | No microphone | No microphone was found. Upload a file instead. |
+| Only silence recorded | No sound came from the microphone. Is it muted? |
+| File too large | The file is 6.0 MB; the limit is 5 MB. |
 | Browser processing left on | This browser kept its noise suppression on, which can make the results less reliable. |
 | API error | The server's own message, e.g. "The audio is 12.3 s; the limit is 10 s." |
 
@@ -184,7 +187,7 @@ Each is shown next to the control it concerns.
 - The table fits the page; corpora are in each model's details.
 - UAR is explained once, in plain words: "the share of clips a model got right for each emotion, averaged over its emotions". The chart's key names the dashed mark on each bar: "Random guess".
 - Bars are grouped by language, best first; a missing metric shows "–".
-- The heatmap's outlined diagonal is each emotion's hit rate, so it needs no separate recall chart. Hovering a cell reads out the counts.
+- The heatmap's outlined diagonal is each emotion's hit rate, so it needs no separate recall chart. Hovering a cell reads out the counts. "Predicted" is over the columns; "Actual" is beside the rows, reading upwards.
 
 ## About `/about`
 
@@ -208,7 +211,7 @@ src/routes/
   +layout.svelte              header, footer, server status; GET /models once
   +page.svelte                the app: record, take, verdict, details
   evaluation/+page.svelte     the models' test results: table, UAR chart, one model's report
-  about/+page.svelte
+  about/+page.svelte          pipeline, models, testing, emotions, limits, privacy, team
 src/lib/
   api.ts                      GET /models, POST /predict, and their types
   models.svelte.ts            the server's models, shared; each model's colour and marker
@@ -228,13 +231,6 @@ src/lib/
   site.ts
 ```
 
-## Changes outside the frontend
-
-| Change | Needed for | Note |
-|---|---|---|
-| Optional manifest fields: `training` (`scratch` or `transfer`), `accuracy`, `macro_f1`, `confusion` (counts, true × predicted, in label order), `evaluation` (text), `test_speakers` | Details, Evaluation page | Done: documented in `docs/pipeline.md` §5 and checked by `check_manifest`; at startup, a malformed one is left out with a warning. `GET /models` passes them through. |
-| Each prediction gives `window_s: [start, end]`, where its input sits in the take, in seconds | `[ ]` on the tape | Done: `input_window` in `core.features` shares its cut points with `trim_silence` and `fix_length`, so the model input is unchanged. A test checks the window makes exactly the model input. |
-
 ## Nice-to-haves
 
 - **Example files:** one per emotion, from held-out speakers; the results show the true emotion too. Check each corpus's licence.
@@ -242,25 +238,3 @@ src/lib/
 - **Target emotion:** choose the emotion to act before recording; the results mark which models got it.
 - **Stop on silence:** recording stops by itself after about 1.5 s of quiet following speech.
 - **Estimated laryngogram:** only if time allows.
-
-## Steps
-
-All on `feature/web-app`, one commit per step, one pull request. Every step is built.
-
-1. Routes and layout: header, footer, three pages, shared `GET /models`, server status line.
-2. The app's skeleton: before, recording and after a take, with every message; today's components inside.
-3. Model settings: summary line and panel; default language from the browser.
-4. Record button: level ring, Space key, timer; suggested sentences.
-5. `analysis/` and the tape: the live, growing spectrogram.
-6. Upload a file: picker and drag-and-drop, decoded in the browser for the tape.
-7. Verdict and dot plot; Analyse again.
-8. Look closer: the tabs, and the spectrogram with axes, colour bar and hover readout.
-9. Look closer: pitch and loudness.
-10. Manifest metrics (pipeline rules, `check_manifest`, dummy model), then the Models tab.
-11. Evaluation page.
-12. How it works page.
-13. `window_s` in predictions, shown on the tape.
-14. Styling.
-15. Review: settings always shown, stacked bars, a face by the verdict; About replaces How it works; "Details" sections replace the Look closer tabs; a sentence per emotion; a second dummy model, in German and English; a fixed header, a logo, a GitHub mark, Back to top, and a link to a team member's website; checked on phones down to 320 px; a winking logo and the name Moodwave; the Evaluation page leads with its table; all Details sections start open; short About headings.
-
-Nice-to-haves after that, if time allows.

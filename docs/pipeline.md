@@ -89,5 +89,5 @@ The backend never stores uploaded audio.
 
 - 16-bit mono WAV at the browser's audio rate, cut at exactly 10 s: the microphone's channels are averaged, as the backend does for uploads. The backend resamples it with the same code as the training files.
 - The browser's echo cancellation, noise suppression and auto-gain are off, because they distort the cues the models rely on. If the browser keeps one on, the page says so.
-- A short consent note is shown before recording.
+- A short privacy note is shown before recording: the audio is analysed and never stored.
 - The page asks for one short sentence of about `duration_s` (3 s): the models hear only that much, from the middle of the trimmed recording.
