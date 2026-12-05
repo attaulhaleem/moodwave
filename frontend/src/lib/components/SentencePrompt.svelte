@@ -14,15 +14,11 @@
 	let suggestion = $derived(suggestions[index % suggestions.length]);
 </script>
 
+<!-- The button sits beside "Need an idea?", which never changes, so it stays put while the
+     sentence below it changes. -->
 <div class="prompt">
 	<p class="hint">
-		Need an idea? Try sounding {EMOTION_ADJECTIVES[suggestion.emotion] ?? suggestion.emotion}
-		<span aria-hidden="true">{EMOTION_EMOJI[suggestion.emotion] ?? ''}</span>
-	</p>
-	<!-- The button keeps its place whatever the sentence: it has a column of its own, and the
-	     sentence always has room for two lines. -->
-	<p class="sentence">
-		<q>{suggestion.text}</q>
+		Need an idea?
 		<button
 			type="button"
 			onclick={() => index++}
@@ -36,12 +32,19 @@
 			</svg>
 		</button>
 	</p>
+	<p class="hint">
+		Try sounding {EMOTION_ADJECTIVES[suggestion.emotion] ?? suggestion.emotion}
+		<span aria-hidden="true">{EMOTION_EMOJI[suggestion.emotion] ?? ''}</span>
+	</p>
+	<p class="sentence"><q>{suggestion.text}</q></p>
 </div>
 
 <style>
 	.prompt {
-		width: min(100%, 34rem);
-		margin-inline: auto;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.2rem;
 	}
 
 	p {
@@ -49,21 +52,18 @@
 	}
 
 	.hint {
-		font-size: clamp(0.9rem, 4.5vw, 1rem); /* one line, even on a small phone */
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
 		color: var(--text-secondary);
 	}
 
 	.sentence {
-		display: grid;
-		grid-template-columns: 2rem 1fr 2rem; /* an empty column balances the button's */
-		align-items: center;
-		gap: 0.5rem;
-		min-height: 3em; /* two lines */
-		font-size: clamp(0.95rem, 4vw, 1.15rem);
+		margin-top: 0.15rem;
+		font-size: 1.15rem;
 	}
 
 	q {
-		grid-column: 2;
 		font-weight: 600;
 	}
 
@@ -71,8 +71,8 @@
 		display: grid;
 		place-items: center;
 		flex: none;
-		width: 2rem;
-		height: 2rem;
+		width: 1.75rem;
+		height: 1.75rem;
 		padding: 0;
 		border-color: var(--hairline);
 		border-radius: 50%;
@@ -84,8 +84,8 @@
 	}
 
 	svg {
-		width: 1rem;
-		height: 1rem;
+		width: 0.9rem;
+		height: 0.9rem;
 		fill: none;
 		stroke: currentColor;
 		stroke-width: 2.2;
