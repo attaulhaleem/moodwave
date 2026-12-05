@@ -1,4 +1,4 @@
-# Builds the frontend and publishes it on GitHub Pages: https://attaulhaleem.github.io/voice-emotion-recognition/
+# Builds the frontend and publishes it on GitHub Pages: https://attaulhaleem.github.io/moodwave/
 name: Pages
 
 on:
@@ -37,7 +37,7 @@ jobs:
       - run: npm run build
         env:
           PUBLIC_API_URL: https://voice-emotion-api-ybt3.onrender.com
-          GITHUB_PAGES: true
+          PAGES_REPOSITORY: ${{ github.event.repository.name }} # so the address follows a rename
       - uses: actions/upload-pages-artifact@v5
         with:
           path: frontend/build

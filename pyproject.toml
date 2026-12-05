@@ -1,5 +1,5 @@
 [project]
-name = "voice-emotion-recognition"
+name = "moodwave"
 version = "0.1.0"
 description = "Speech emotion recognition with CNNs"
 requires-python = ">=3.12"

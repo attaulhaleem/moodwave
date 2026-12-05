@@ -29,8 +29,8 @@ data/                  datasets, local only (not in git)
 
 ```bash
 git lfs install
-git clone https://github.com/attaulhaleem/voice-emotion-recognition.git
-cd voice-emotion-recognition
+git clone https://github.com/attaulhaleem/moodwave.git
+cd moodwave
 uv sync --all-packages
 cd frontend && npm install
 ```
