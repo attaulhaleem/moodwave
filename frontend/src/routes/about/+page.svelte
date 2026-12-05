@@ -107,9 +107,9 @@
 			each round holds a few speakers back, and every speaker is held back once.
 		</li>
 		<li>
-			The main score is UAR, unweighted average recall: the average of each emotion's hit
-			rate, set against what guessing would get.
-			<a href={resolve('/evaluation')}>See the results</a>
+			The main score is UAR, unweighted average recall: the share of clips a model got right
+			for each emotion, averaged over its emotions.
+			<a href={resolve('/models')}>See the models</a>
 		</li>
 	</ul>
 </section>

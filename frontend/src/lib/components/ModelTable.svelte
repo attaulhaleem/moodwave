@@ -7,7 +7,7 @@
 	type Props = {
 		models: Model[];
 		selected: string; // the id of the model shown in detail
-		onselect: (id: string) => void; // a click on a model's name picks it
+		onselect: (id: string) => void; // a click on a model's name shows its details
 	};
 	let { models, selected, onselect }: Props = $props();
 
@@ -26,7 +26,9 @@
 				<th scope="col">Languages</th>
 				<th scope="col">Corpora</th>
 				<th scope="col" class="number">Emotions</th>
-				<th scope="col" class="number">UAR</th>
+				<th scope="col" class="number">
+					<abbr title="Unweighted average recall">UAR</abbr>
+				</th>
 				<th scope="col" class="number">Accuracy</th>
 				<th scope="col" class="number">Macro-F1</th>
 			</tr>
@@ -92,16 +94,37 @@
 		padding-right: 0;
 	}
 
+	/* A model's name looks like a link, since a click shows its details. */
 	button {
 		padding: 0;
 		border: none;
 		background: none;
+		color: var(--accent);
 		font: inherit;
 		text-align: left;
 		cursor: pointer;
 	}
 
+	button:hover {
+		text-decoration: underline;
+	}
+
+	/* The model shown below: its row is tinted, and its name is plain bold text. */
+	.selected {
+		background: color-mix(in srgb, var(--accent) 7%, transparent);
+	}
+
 	.selected button {
+		color: var(--text);
 		font-weight: 600;
+	}
+
+	/* Room between the tint's edge and the names, with the header lined up. */
+	th:first-child {
+		padding-left: 0.5rem;
+	}
+
+	abbr {
+		text-decoration: none;
 	}
 </style>

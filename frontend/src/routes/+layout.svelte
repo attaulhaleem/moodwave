@@ -40,7 +40,7 @@
 		</a>
 		<nav>
 			<a href={resolve('/')} aria-current={current('/')}>Demo</a>
-			<a href={resolve('/evaluation')} aria-current={current('/evaluation')}>Evaluation</a>
+			<a href={resolve('/models')} aria-current={current('/models')}>Models</a>
 			<a href={resolve('/about')} aria-current={current('/about')}>About</a>
 			<ExternalLink href={REPO_URL}><GitHubMark />GitHub</ExternalLink>
 		</nav>

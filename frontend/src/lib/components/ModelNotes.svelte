@@ -56,17 +56,15 @@
 				<ScoreBar value={model.uar} chance={chanceOf(model)} colour={style.colour} />
 				<span class="value">{percent(model.uar)}</span>
 			</div>
-			<p class="note">The dashed line is guessing: {percent(chanceOf(model))}.</p>
+			<p class="note">The dashed line is random guessing: {percent(chanceOf(model))}.</p>
 		{/if}
 	</article>
 {/each}
 
 <p class="note">
-	UAR is the average of each emotion's hit rate, so rare emotions count as much as common ones. <a
-		href={resolve('/evaluation')}
-	>
-		See every model's test results
-	</a>
+	UAR, unweighted average recall, is the share of clips a model got right for each emotion,
+	averaged over its emotions.
+	<a href={resolve('/models')}>See all the models</a>
 </p>
 
 <style>

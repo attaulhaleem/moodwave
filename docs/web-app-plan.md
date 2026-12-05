@@ -9,7 +9,7 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 | Graded in the brief | Weight | Where in the app |
 |---|---|---|
 | Working live demo: record → prediction | 30 % | The record button and the verdict |
-| Model quality, speaker-independent evaluation | 25 % | Models tab in the results; Evaluation page |
+| Model quality, speaker-independent evaluation | 25 % | Models section in the results; Models page |
 | Spectrogram / signal visualisation | 15 % | The live tape; the model's input spectrogram; pitch and loudness |
 | README: method, results, who did what | 10 % | The README itself; About links to the repo |
 
@@ -26,10 +26,10 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Moodwave                    Demo  Evaluation  About  GitHub↗ │
+│ Moodwave                        Demo  Models  About  GitHub↗ │
 ├──────────────────────────────────────────────────────────────┤
 │  /               the demo: record → verdict → the details    │
-│  /evaluation     how well each model does on unseen speakers │
+│  /models         each model and how it does on new voices    │
 │  /about          pipeline, models, emotion cues, privacy     │
 ├──────────────────────────────────────────────────────────────┤
 │ Made by Atta, Guo & Zhaofeng · 2026            Back to top ↑ │
@@ -153,20 +153,22 @@ Each is shown next to the control it concerns.
 | Browser processing left on | This browser kept its noise suppression on, which can make the results less reliable. |
 | API error | The server's own message, e.g. "The audio is 12.3 s; the limit is 10 s." |
 
-## Evaluation `/evaluation`
+## Models `/models`
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ How well do the models work?                                 │
-│ Every number comes from speakers the models never heard.     │
+│ Meet the models                                              │
+│ Each model was tested on voices it never heard in training.  │
+│ Pick one to see how it did.                                  │
 │                                                              │
+│ Model  Training  Languages  Corpora  Emotions  UAR  Acc  F1  │
+│ CNN (RAVDESS)   …one row per model; names look like links    │
+│                                                              │
+│ The main score is UAR, unweighted average recall: …          │
 │ UAR by language                0 %       50 %       100 %    │
 │ English                                                      │
 │ ● CNN (RAVDESS)               ▇▇▇▇▇¦▇▇▇▇▇▇░░░░░░░░   61 %    │
 │ ◆ ResNet-18 (RAVDESS)         ▇▇▇▇▇¦▇▇▇▇░░░░░░░░░░   55 %    │
-│                                                              │
-│ Model  Training  Languages  Corpora  Emotions  UAR  Acc  F1  │
-│ …one row per model; a click on a name picks it               │
 │                                                              │
 │ ● CNN (RAVDESS)                                              │
 │   How it was tested · N test speakers                        │
@@ -175,7 +177,8 @@ Each is shown next to the control it concerns.
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- UAR is explained once: "the average of each emotion's hit rate, so rare emotions count as much as common ones". The dashed tick is chance.
+- The table of every model comes first. A model's name looks like a link; a click shows its details below and scrolls to them if they are out of sight. The chosen row is tinted.
+- UAR is explained once, in plain words: "the share of clips a model got right for each emotion, averaged over its emotions". The dashed line is random guessing, e.g. 1 in 8 (13 %) with 8 emotions.
 - Bars are grouped by language, best first; a missing metric shows "–".
 - The heatmap's outlined diagonal is each emotion's hit rate, so it needs no separate recall chart. Hovering a cell reads out the counts.
 
@@ -200,7 +203,7 @@ src/app.css                   colours, type and buttons for the whole site
 src/routes/
   +layout.svelte              header, footer, server status; GET /models once
   +page.svelte                the app: record, take, verdict, details
-  evaluation/+page.svelte
+  models/+page.svelte
   about/+page.svelte
 src/lib/
   api.ts                      GET /models, POST /predict, and their types
@@ -225,7 +228,7 @@ src/lib/
 
 | Change | Needed for | Note |
 |---|---|---|
-| Optional manifest fields: `training` (`scratch` or `transfer`), `accuracy`, `macro_f1`, `confusion` (counts, true × predicted, in label order), `evaluation` (text), `test_speakers` | Models tab, Evaluation page | Done: documented in `docs/pipeline.md` §5 and checked by `check_manifest`. `GET /models` passes them through. |
+| Optional manifest fields: `training` (`scratch` or `transfer`), `accuracy`, `macro_f1`, `confusion` (counts, true × predicted, in label order), `evaluation` (text), `test_speakers` | Details, Models page | Done: documented in `docs/pipeline.md` §5 and checked by `check_manifest`. `GET /models` passes them through. |
 | Each prediction gives `window_s: [start, end]`, where its input sits in the take, in seconds | `[ ]` on the tape | Done: `input_window` in `core.features` shares its cut points with `trim_silence` and `fix_length`, so the model input is unchanged. A test checks the window makes exactly the model input. |
 
 ## Nice-to-haves
@@ -254,6 +257,6 @@ All on `feature/web-app`, one commit per step, one pull request. Every step is b
 12. How it works page.
 13. `window_s` in predictions, shown on the tape.
 14. Styling.
-15. Review: settings always shown, stacked bars, a face by the verdict; About replaces How it works; "Details" sections replace the Look closer tabs; a sentence per emotion; a second dummy model, in German and English; a fixed header, a logo, a GitHub mark, Back to top, and a link to a team member's website; checked on phones down to 320 px; a winking logo and the name Moodwave.
+15. Review: settings always shown, stacked bars, a face by the verdict; About replaces How it works; "Details" sections replace the Look closer tabs; a sentence per emotion; a second dummy model, in German and English; a fixed header, a logo, a GitHub mark, Back to top, and a link to a team member's website; checked on phones down to 320 px; a winking logo and the name Moodwave; Evaluation renamed Models (`/models`), with the table first.
 
 Nice-to-haves after that, if time allows.
