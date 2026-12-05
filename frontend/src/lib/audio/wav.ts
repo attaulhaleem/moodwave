@@ -3,7 +3,7 @@ const BYTES_PER_SAMPLE = 2; // 16-bit, like the training corpora
 
 /**
  * Make a 16-bit WAV file from raw samples: one array per channel, all the same length.
- * The audio is kept as recorded: the backend mixes it to mono and resamples it, as in training.
+ * The sample rate is kept: the backend resamples the audio, as in training.
  */
 export function encodeWav(channels: Float32Array[], sampleRate: number): Blob {
 	const channelCount = channels.length;

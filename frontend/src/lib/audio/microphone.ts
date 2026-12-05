@@ -1,5 +1,5 @@
 import captureWorkletUrl from './capture-worklet.ts?worker&url';
-import { isDropout } from './dropout.ts';
+import { DropoutFilter, isAllZero } from './dropout.ts';
 import { mixToMono, Sound } from './sound.ts';
 import { encodeWav } from './wav.ts';
 
@@ -7,7 +7,7 @@ import { encodeWav } from './wav.ts';
 export const MAX_SECONDS = 10;
 
 export type Recording = {
-	/** The sound so far, mixed to mono, for showing it live. */
+	/** The sound so far, mixed to mono: shown live, and sent once recording stops. */
 	sound: Sound;
 	/** Processing the browser kept on although asked not to, e.g. ['noise suppression']. */
 	processingLeftOn: string[];
@@ -16,8 +16,8 @@ export type Recording = {
 };
 
 /**
- * Start recording the microphone as it is: its own channels, with no browser processing, like
- * the training recordings. The backend does the rest, as in training.
+ * Start recording the microphone as it is, with no browser processing, like the training
+ * recordings. Its channels are mixed to mono, as the backend would; the backend does the rest.
  * onProgress gets the seconds recorded so far; nothing past MAX_SECONDS is kept.
  */
 export async function startRecording(onProgress: (seconds: number) => void): Promise<Recording> {
@@ -27,20 +27,15 @@ export async function startRecording(onProgress: (seconds: number) => void): Pro
 	// Run at the browser's own rate. Asking for another one, such as the microphone's, adds a
 	// resampling step to the audio thread, which makes it likelier to run short of sound.
 	const context = new AudioContext();
-	const maxFrames = MAX_SECONDS * context.sampleRate;
-	const blocks: Float32Array[][] = []; // each block: one array per channel
-	let frameCount = 0;
 	const sound = Sound.empty(context.sampleRate, MAX_SECONDS);
+	const dropouts = new DropoutFilter(context.sampleRate);
 
+	// Gets one array of samples per microphone channel.
 	function collect(block: Float32Array[]): void {
-		if (frameCount >= maxFrames) return;
-		if (isDropout(block)) return; // the browser's filler, not sound: the take stays continuous
-		// Cut the last block, so the recording ends at exactly MAX_SECONDS.
-		const kept = block.map((samples) => samples.subarray(0, maxFrames - frameCount));
-		blocks.push(kept);
-		sound.append(mixToMono(kept));
-		frameCount += kept[0].length;
-		onProgress(frameCount / context.sampleRate);
+		if (sound.length === sound.samples.length) return; // full: MAX_SECONDS recorded
+		// The last block is cut, so the recording ends at exactly MAX_SECONDS.
+		for (const kept of dropouts.push(mixToMono(block))) sound.append(kept);
+		onProgress(sound.duration);
 	}
 
 	async function release(): Promise<void> {
@@ -68,8 +63,12 @@ export async function startRecording(onProgress: (seconds: number) => void): Pro
 		processingLeftOn: processingLeftOn(settings),
 		stop: async () => {
 			await release();
-			if (frameCount === 0) throw new Error('No sound arrived from the microphone.');
-			return encodeWav(joinBlocks(blocks, frameCount), context.sampleRate);
+			const samples = sound.samples.subarray(0, sound.length);
+			if (isAllZero(samples)) {
+				throw new Error('No sound came from the microphone. Is it muted?');
+			}
+			// Mono keeps the file under the upload limit, even at 192 kHz.
+			return encodeWav([samples], context.sampleRate);
 		}
 	};
 }
@@ -100,17 +99,4 @@ function processingLeftOn(settings: MediaTrackSettings): string[] {
 	if (settings.noiseSuppression) leftOn.push('noise suppression');
 	if (settings.autoGainControl) leftOn.push('automatic gain control');
 	return leftOn;
-}
-
-/** Join the blocks into one long array per channel. */
-function joinBlocks(blocks: Float32Array[][], frameCount: number): Float32Array[] {
-	const channels = blocks[0].map(() => new Float32Array(frameCount));
-	let offset = 0;
-	for (const block of blocks) {
-		for (let channel = 0; channel < channels.length; channel++) {
-			channels[channel].set(block[channel], offset);
-		}
-		offset += block[0].length;
-	}
-	return channels;
 }
