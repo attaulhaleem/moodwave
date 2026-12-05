@@ -48,8 +48,16 @@ def trim_silence(
     waveform: torch.Tensor, top_db: float, frame_length: int, hop_length: int
 ) -> torch.Tensor:
     """Remove quiet audio from the start and end. Pauses in the middle are kept."""
+    start, end = loud_span(waveform, top_db, frame_length, hop_length)
+    return waveform[start:end]
+
+
+def loud_span(
+    waveform: torch.Tensor, top_db: float, frame_length: int, hop_length: int
+) -> tuple[int, int]:
+    """The first and last sample, plus one, that trim_silence keeps."""
     if len(waveform) < frame_length:
-        return waveform  # too short to measure
+        return 0, len(waveform)  # too short to measure
 
     # Loudness of each short frame, as root mean square (RMS).
     frames = waveform.unfold(0, frame_length, hop_length)  # one row per frame
@@ -60,11 +68,11 @@ def trim_silence(
     threshold = max(loudness) * 10 ** (-top_db / 20)
     loud_frames = [i for i, rms in enumerate(loudness) if rms > threshold]
     if not loud_frames:
-        return waveform  # the whole clip is silent
+        return 0, len(waveform)  # the whole clip is silent
 
     start = loud_frames[0] * hop_length
     end = loud_frames[-1] * hop_length + frame_length
-    return waveform[start:end]
+    return start, end
 
 
 def peak_normalize(waveform: torch.Tensor) -> torch.Tensor:
@@ -84,9 +92,8 @@ def fix_length(waveform: torch.Tensor, n_samples: int) -> torch.Tensor:
     length = len(waveform)
 
     if length > n_samples:
-        # Keep the middle part.
-        start = (length - n_samples) // 2
-        return waveform[start : start + n_samples]
+        start, end = middle_span(length, n_samples)
+        return waveform[start:end]
 
     if length < n_samples:
         # Add silence equally at both ends.
@@ -96,6 +103,17 @@ def fix_length(waveform: torch.Tensor, n_samples: int) -> torch.Tensor:
         return torch.cat([torch.zeros(pad_left), waveform, torch.zeros(pad_right)])
 
     return waveform
+
+
+def middle_span(length: int, n_samples: int) -> tuple[int, int]:
+    """The first and last sample, plus one, of the middle n_samples of length samples.
+
+    All of them if there are no more than n_samples.
+    """
+    if length <= n_samples:
+        return 0, length
+    start = (length - n_samples) // 2
+    return start, start + n_samples
 
 
 @cache  # built once per config, not once per clip
@@ -134,3 +152,23 @@ def preprocess(waveform: torch.Tensor, config: FeatureConfig) -> torch.Tensor:
 
     n_mels, n_frames = spectrogram.shape
     return spectrogram.reshape(1, 1, n_mels, n_frames)  # a batch of 1, with 1 channel
+
+
+def input_window(waveform: torch.Tensor, config: FeatureConfig) -> tuple[float, float]:
+    """Where preprocess takes the model input from in the audio: (start, end) in seconds.
+
+    It is the audio left once silence is trimmed, cropped to its middle duration_s. A
+    shorter clip is padded with silence instead, so its window is shorter.
+    """
+    start, end = loud_span(
+        waveform,
+        top_db=config.trim_top_db,
+        frame_length=config.win_length,
+        hop_length=config.hop_length,
+    )
+    n_samples = round(config.sample_rate * config.duration_s)
+    crop_start, crop_end = middle_span(end - start, n_samples)
+    return (
+        (start + crop_start) / config.sample_rate,
+        (start + crop_end) / config.sample_rate,
+    )

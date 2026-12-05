@@ -1,0 +1,9 @@
+<!-- A round speech bubble with a winking face: a voice, and the feeling in it. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+	<path d="M10 27.62A14 14 0 1 0 4.88 22.5L3.5 29.5Z" fill="#1b64be" />
+	<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+		<path d="M10 10.25L13.75 12.5L10 14.75" stroke-width="2.4" />
+		<path d="M10.5 18Q17 24 23.5 18" stroke-width="2.6" />
+	</g>
+	<circle cx="22" cy="12.5" r="2.3" fill="#fff" />
+</svg>

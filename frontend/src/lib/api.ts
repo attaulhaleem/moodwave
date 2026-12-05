@@ -1,5 +1,8 @@
 import { PUBLIC_API_URL } from '$app/env/public';
 
+/** The largest file the server accepts, in bytes. */
+export const MAX_UPLOAD_BYTES = 5_000_000;
+
 /** A model, as GET /models describes it: its manifest plus its id. */
 export type Model = {
 	id: string;
@@ -8,8 +11,25 @@ export type Model = {
 	corpora: string[];
 	arch: string;
 	labels: string[];
-	uar?: number;
-	features: { duration_s: number }; // seconds of audio the model hears; the server sends more
+	features: Features;
+	// Optional test results, all on speakers the model never heard:
+	training?: 'scratch' | 'transfer'; // trained from scratch, or from a pretrained network
+	uar?: number; // unweighted average recall, from 0 to 1
+	accuracy?: number;
+	macro_f1?: number;
+	confusion?: number[][]; // counts: rows are true labels, columns predicted, in label order
+	evaluation?: string; // how it was tested, in a sentence
+	test_speakers?: number;
+};
+
+/** How a model turns sound into its input spectrogram. The server sends a few more settings. */
+export type Features = {
+	sample_rate: number; // Hz
+	duration_s: number; // seconds of sound the model hears
+	hop_length: number; // samples from one spectrogram column to the next
+	n_mels: number; // mel bands: the spectrogram's height
+	mean: number; // the training data's log-mel mean and standard deviation, which the
+	std: number; // spectrogram was standardised with
 };
 
 /** One model's answer, as POST /predict gives it. */
@@ -19,7 +39,10 @@ export type Prediction = {
 	probabilities: number[]; // one per label, in the same order
 	top_label: string;
 	spectrogram: number[][]; // what the model saw: one row per mel band, lowest first
+	window_s?: Window; // where in the take that spectrogram comes from; older servers leave it out
 };
+/** A stretch of a take: its start and end, in seconds. */
+export type Window = [start: number, end: number];
 
 /** Every model the server has loaded. */
 export async function getModels(): Promise<Model[]> {

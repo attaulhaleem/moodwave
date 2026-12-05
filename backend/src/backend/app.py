@@ -34,6 +34,8 @@ class Prediction(BaseModel):
     probabilities: list[float]  # one per label, in the same order; they sum to 1
     top_label: str
     spectrogram: list[list[float]]  # the model's input: [n_mels][frames]
+    # Where in the audio that input comes from: [start, end] in seconds.
+    window_s: tuple[float, float]
 
 
 def choose_models(

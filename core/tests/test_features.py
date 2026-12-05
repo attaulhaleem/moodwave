@@ -10,7 +10,9 @@ import torch
 from core.features import (
     FeatureConfig,
     fix_length,
+    input_window,
     load_audio,
+    log_mel_spectrogram,
     peak_normalize,
     preprocess,
     trim_silence,
@@ -152,3 +154,38 @@ def test_preprocess_standardises_with_the_config_mean_and_std():
     standardised = preprocess(tone, FeatureConfig(mean=-50.0, std=20.0))
 
     assert torch.allclose(standardised, (plain + 50) / 20)
+
+
+# input_window
+
+
+def test_input_window_is_the_middle_3_s_of_a_long_take_without_its_silence():
+    audio = torch.cat([make_silence(1.0), make_tone(5.0), make_silence(1.0)])
+
+    start, end = input_window(audio, FeatureConfig())
+
+    # The tone runs from 1 s to 6 s; its middle 3 s, from 2 s to 5 s.
+    assert start == pytest.approx(2.0, abs=0.02)
+    assert end - start == pytest.approx(3.0)
+
+
+def test_input_window_is_all_of_a_short_take_without_its_silence():
+    audio = torch.cat([make_silence(0.5), make_tone(1.0), make_silence(0.5)])
+
+    start, end = input_window(audio, FeatureConfig())
+
+    # Whole frames are kept, so the edges can be up to a frame (25 ms) wider.
+    assert start == pytest.approx(0.5, abs=0.03)
+    assert end == pytest.approx(1.5, abs=0.03)
+
+
+def test_input_window_is_where_the_model_input_comes_from():
+    config = FeatureConfig()
+    audio = torch.cat([make_silence(1.0), make_tone(5.0), make_silence(1.0)])
+
+    start, end = input_window(audio, config)
+    window = audio[round(start * SAMPLE_RATE) : round(end * SAMPLE_RATE)]
+
+    # The window, normalised as preprocess does, makes exactly the model input.
+    expected = log_mel_spectrogram(window / audio.abs().max(), config)
+    assert torch.allclose(preprocess(audio, config)[0, 0], expected)

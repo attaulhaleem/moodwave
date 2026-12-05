@@ -65,8 +65,13 @@ These settings are the `FeatureConfig` defaults; they and the mean/std are **per
 | `labels` | yes | Labels from section 1, in the order of the model's outputs |
 | `features` | yes | `mean` and `std`, plus any `FeatureConfig` setting that differs from the default |
 | `uar` | no | Test UAR, from 0 to 1 |
+| `training` | no | `scratch` (trained from scratch) or `transfer` (from a pretrained network) |
+| `accuracy`, `macro_f1` | no | Test accuracy and macro-F1, from 0 to 1 |
+| `confusion` | no | Test counts: one row per true label, one column per predicted label, both in the order of `labels` |
+| `evaluation` | no | How it was tested, in a sentence (e.g. "Speaker-independent: 4 held-out actors.") |
+| `test_speakers` | no | How many speakers the test set has |
 
-Other fields are allowed as notes; the app ignores them.
+The app shows the optional fields given, on the Evaluation page and next to each result. Other fields are allowed as notes; the app ignores them.
 
 ## 6. API
 
@@ -74,15 +79,15 @@ Other fields are allowed as notes; the app ignores them.
 |---|---|
 | `GET /health` | Liveness check |
 | `GET /models` | All manifests, each with its `id` (the folder name) and every `features` setting (defaults filled in), used by the frontend to build its menus |
-| `POST /predict` | A WAV upload, plus optional `model_ids` or `language` (picks the models whose `languages` include it). Returns, per model: labels, probabilities, top label, and the spectrogram the model saw |
+| `POST /predict` | A WAV upload, plus optional `model_ids` or `language` (picks the models whose `languages` include it). Returns, per model: labels, probabilities, top label, the spectrogram the model saw, and `window_s`: where in the upload that spectrogram comes from (start and end, in seconds) |
 
-At startup, a model that breaks sections 4–5 is skipped, with the reason in the log.
+At startup, a model that breaks sections 4–5 is skipped, with the reason in the log. A malformed optional field, or one given as `null`, costs only itself: it is left out, with a warning.
 
 The backend never stores uploaded audio.
 
 ## 7. Recording
 
-- 16-bit WAV at the microphone's own sample rate and channels, cut at exactly 10 s. The backend mixes it to mono and resamples it with the same code as the training files.
+- 16-bit mono WAV at the browser's audio rate, cut at exactly 10 s: the microphone's channels are averaged, as the backend does for uploads. The backend resamples it with the same code as the training files.
 - The browser's echo cancellation, noise suppression and auto-gain are off, because they distort the cues the models rely on. If the browser keeps one on, the page says so.
-- A short consent note is shown before recording.
+- A short privacy note is shown before recording: the audio is analysed and never stored.
 - The page asks for one short sentence of about `duration_s` (3 s): the models hear only that much, from the middle of the trimmed recording.

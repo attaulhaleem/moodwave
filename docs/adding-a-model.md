@@ -50,7 +50,14 @@ write_manifest(
     arch="CNN",
     labels=["neutral", "calm", "happiness", "sadness"],  # in the order of the outputs
     features=config,  # the FeatureConfig you trained with
-    uar=0.61,  # optional
+    # Optional test results, shown in the app:
+    uar=0.61,
+    training="scratch",  # or "transfer"
+    accuracy=0.64,
+    macro_f1=0.60,
+    confusion=confusion_matrix(y_true, y_pred).tolist(),  # from sklearn.metrics
+    evaluation="Speaker-independent: 4 held-out actors.",
+    test_speakers=4,
 )
 ```
 
@@ -58,7 +65,7 @@ write_manifest(
 
 ## 4. Check it in the app
 
-`uv run pytest backend` checks every model folder and says what is wrong. Then try your model in the app ([README](../README.md#getting-started)).
+`uv run pytest backend` checks every model folder and says what is wrong. Then try your model in the app ([README](../README.md#development-setup)).
 
 ## 5. Open a pull request
 

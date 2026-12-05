@@ -143,6 +143,7 @@ def test_predict_returns_a_prediction_from_every_model(tmp_path, save_model):
     assert prediction["top_label"] == LABELS[probabilities.index(max(probabilities))]
     assert len(prediction["spectrogram"]) == 64  # mel bands
     assert len(prediction["spectrogram"][0]) == 301  # frames in 3 s
+    assert prediction["window_s"] == pytest.approx([0.0, 2.0], abs=0.01)  # all 2 s
 
 
 def test_predict_uses_only_the_chosen_models(tmp_path, save_model):
