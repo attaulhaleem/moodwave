@@ -37,7 +37,7 @@
 <section aria-labelledby="details">
 	<h2 id="details">Details</h2>
 
-	<Expander title="Spectrogram" summary={heardSummary} open={true}>
+	<Expander title="Spectrogram" summary={heardSummary}>
 		<p>
 			The part outlined on your take above: its middle, once the silence at both ends is
 			trimmed. Pitch is on the mel scale, spaced the way we hear it.
