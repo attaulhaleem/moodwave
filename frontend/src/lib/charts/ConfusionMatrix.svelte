@@ -25,11 +25,10 @@
 	<table>
 		<thead>
 			<tr>
-				<td></td>
-				<th scope="colgroup" colspan={labels.length}>Predicted</th>
+				<td colspan="2" rowspan="2"></td>
+				<th scope="colgroup" colspan={labels.length} class="axis">Predicted</th>
 			</tr>
 			<tr>
-				<th scope="col" class="corner">Actual</th>
 				{#each labels as label (label)}
 					<th scope="col">{label}</th>
 				{/each}
@@ -38,6 +37,11 @@
 		<tbody>
 			{#each labels as label, actual (label)}
 				<tr>
+					{#if actual === 0}
+						<th scope="rowgroup" rowspan={labels.length} class="axis actual">
+							<span>Actual</span>
+						</th>
+					{/if}
 					<th scope="row">{label}</th>
 					{#each shares[actual] as share, predicted (predicted)}
 						{@const step = rampStep(share)}
@@ -100,9 +104,27 @@
 		padding: 0.25rem;
 	}
 
-	th[scope='row'],
-	.corner {
+	th[scope='row'] {
 		text-align: right;
+	}
+
+	/* The names of the axes, darker than the emotions along them. */
+	.axis {
+		color: var(--text);
+	}
+
+	/* A narrow column beside the rows, as wide as its width says: the word in it doesn't count. */
+	.actual {
+		position: relative;
+		width: 2em; /* one line of text is 1.5em high: room on both sides once it is turned */
+	}
+
+	/* Turned a quarter to the left around the column's middle, to read upwards. */
+	.actual span {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform: translate(-50%, -50%) rotate(-90deg);
 	}
 
 	tbody td {
