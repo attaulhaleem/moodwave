@@ -13,6 +13,7 @@
 	import { languagesOf, preferredLanguage } from '#lib/languages.ts';
 	import { server } from '#lib/models.svelte.ts';
 	import { session } from '#lib/session.svelte.ts';
+	import { APP_NAME, APP_PURPOSE } from '#lib/site.ts';
 
 	let models = $derived(server.models);
 	// The models hear only this many seconds from the middle of a take.
@@ -49,7 +50,7 @@
 </script>
 
 <svelte:head>
-	<title>Voice Emotion Recognition</title>
+	<title>{APP_NAME} · {APP_PURPOSE}</title>
 </svelte:head>
 
 <!-- Once there is a take, this section shrinks to a row, so the take and verdict fit below. -->

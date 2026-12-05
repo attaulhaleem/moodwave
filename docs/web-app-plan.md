@@ -26,7 +26,7 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Voice Emotion Recognition   Demo  Evaluation  About  GitHub↗ │
+│ Moodwave                    Demo  Evaluation  About  GitHub↗ │
 ├──────────────────────────────────────────────────────────────┤
 │  /               the demo: record → verdict → the details    │
 │  /evaluation     how well each model does on unseen speakers │
@@ -36,6 +36,7 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 └──────────────────────────────────────────────────────────────┘
 ```
 
+- The app is called **Moodwave**. The name is the header's wordmark and is in every page title, e.g. "About · Moodwave"; the demo's title adds "Speech emotion recognition".
 - The header and footer are the same bar. The header stays at the top as the page scrolls.
 - The logo, a round speech bubble with a winking face, is also the favicon. It and the title link home; the current page is underlined.
 - External links (GitHub, and a team member's website in the footer and on About) open in a new tab, marked ↗. GitHub has its mark before the name.
@@ -250,6 +251,6 @@ All on `feature/web-app`, one commit per step, one pull request. Every step is b
 12. How it works page.
 13. `window_s` in predictions, shown on the tape.
 14. Styling.
-15. Review: settings always shown, stacked bars, a face by the verdict; About replaces How it works; "Details" sections replace the Look closer tabs; a sentence per emotion; a second dummy model, in German and English; a fixed header, a logo, a GitHub mark, Back to top, and a link to a team member's website; checked on phones down to 320 px.
+15. Review: settings always shown, stacked bars, a face by the verdict; About replaces How it works; "Details" sections replace the Look closer tabs; a sentence per emotion; a second dummy model, in German and English; a fixed header, a logo, a GitHub mark, Back to top, and a link to a team member's website; checked on phones down to 320 px; a winking logo and the name Moodwave.
 
 Nice-to-haves after that, if time allows.

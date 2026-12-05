@@ -9,7 +9,7 @@
 	import ServerStatus from '#lib/components/ServerStatus.svelte';
 	import Team from '#lib/components/Team.svelte';
 	import { loadModels } from '#lib/models.svelte.ts';
-	import { REPO_URL, YEAR } from '#lib/site.ts';
+	import { APP_DESCRIPTION, APP_NAME, REPO_URL, YEAR } from '#lib/site.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -27,6 +27,7 @@
 
 <svelte:head>
 	<link rel="icon" href={logo} />
+	<meta name="description" content={APP_DESCRIPTION} />
 </svelte:head>
 
 <!-- The header and footer are the same bar: a name on the left, links on the right.
@@ -35,7 +36,7 @@
 	<div class="bar">
 		<a class="home" href={resolve('/')}>
 			<img src={logo} alt="" width="28" height="28" />
-			Voice Emotion Recognition
+			{APP_NAME}
 		</a>
 		<nav>
 			<a href={resolve('/')} aria-current={current('/')}>Demo</a>
@@ -91,12 +92,15 @@
 		color: var(--text-secondary);
 	}
 
+	/* The name beside the logo: the app's wordmark. */
 	.home {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
 		color: var(--text);
-		font-weight: 600;
+		font-size: 1.15rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
 		text-decoration: none;
 	}
 

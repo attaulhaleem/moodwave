@@ -7,7 +7,7 @@
 	import Team from '#lib/components/Team.svelte';
 	import { factsOf } from '#lib/modelFacts.ts';
 	import { server, styleOf } from '#lib/models.svelte.ts';
-	import { REPO_URL, YEAR } from '#lib/site.ts';
+	import { APP_NAME, REPO_URL, YEAR } from '#lib/site.ts';
 
 	// From the voice to the verdict: a short name for the figure, and what happens.
 	const STEPS = [
@@ -56,11 +56,11 @@
 </script>
 
 <svelte:head>
-	<title>About · Voice Emotion Recognition</title>
+	<title>About · {APP_NAME}</title>
 </svelte:head>
 
 <h1>About</h1>
-<p>How the app turns your voice into an emotion, and what to keep in mind.</p>
+<p>How {APP_NAME} turns your voice into an emotion, and what to keep in mind.</p>
 
 <section aria-labelledby="pipeline">
 	<h2 id="pipeline">From voice to verdict</h2>
@@ -161,8 +161,8 @@
 <section aria-labelledby="team">
 	<h2 id="team">The team</h2>
 	<p>
-		A student project on speech emotion recognition, made by <Team /> in {YEAR}. The source code
-		is on <ExternalLink href={REPO_URL}>GitHub</ExternalLink>.
+		{APP_NAME} is a student project on speech emotion recognition, made by <Team /> in {YEAR}.
+		The source code is on <ExternalLink href={REPO_URL}>GitHub</ExternalLink>.
 	</p>
 </section>
 

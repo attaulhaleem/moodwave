@@ -3,6 +3,7 @@
 	import ModelReport from '#lib/components/ModelReport.svelte';
 	import ModelTable from '#lib/components/ModelTable.svelte';
 	import { server } from '#lib/models.svelte.ts';
+	import { APP_NAME } from '#lib/site.ts';
 
 	let models = $derived(server.models);
 	// The model shown in detail: the first until the visitor picks another.
@@ -15,7 +16,7 @@
 </script>
 
 <svelte:head>
-	<title>Evaluation · Voice Emotion Recognition</title>
+	<title>Evaluation · {APP_NAME}</title>
 </svelte:head>
 
 <h1>How well do the models work?</h1>

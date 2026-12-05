@@ -1,5 +1,11 @@
 // Facts about the project shown across the site.
 
+/** The app's name, and what it does in a few words. */
+export const APP_NAME = 'Moodwave';
+export const APP_PURPOSE = 'Speech emotion recognition';
+export const APP_DESCRIPTION =
+	'Moodwave listens to a short sentence and tells you which emotion your voice carries.';
+
 /** The project's code on GitHub. */
 export const REPO_URL = 'https://github.com/attaulhaleem/voice-emotion-recognition';
 
