@@ -71,7 +71,7 @@ These settings are the `FeatureConfig` defaults; they and the mean/std are **per
 | `evaluation` | no | How it was tested, in a sentence (e.g. "Speaker-independent: 4 held-out actors.") |
 | `test_speakers` | no | How many speakers the test set has |
 
-The app shows the optional fields given, on the Models page and next to each result. Other fields are allowed as notes; the app ignores them.
+The app shows the optional fields given, on the Evaluation page and next to each result. Other fields are allowed as notes; the app ignores them.
 
 ## 6. API
 

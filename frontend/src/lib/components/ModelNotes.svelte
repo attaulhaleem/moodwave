@@ -64,7 +64,7 @@
 <p class="note">
 	UAR, unweighted average recall, is the share of clips a model got right for each emotion,
 	averaged over its emotions.
-	<a href={resolve('/models')}>See all the models</a>
+	<a href={resolve('/evaluation')}>See how every model did</a>
 </p>
 
 <style>

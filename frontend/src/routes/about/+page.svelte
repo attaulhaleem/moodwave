@@ -109,7 +109,7 @@
 		<li>
 			The main score is UAR, unweighted average recall: the share of clips a model got right
 			for each emotion, averaged over its emotions.
-			<a href={resolve('/models')}>See the models</a>
+			<a href={resolve('/evaluation')}>See the results</a>
 		</li>
 	</ul>
 </section>

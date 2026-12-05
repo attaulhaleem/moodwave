@@ -9,7 +9,7 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 | Graded in the brief | Weight | Where in the app |
 |---|---|---|
 | Working live demo: record → prediction | 30 % | The record button and the verdict |
-| Model quality, speaker-independent evaluation | 25 % | Models section in the results; Models page |
+| Model quality, speaker-independent evaluation | 25 % | Models section in the results; Evaluation page |
 | Spectrogram / signal visualisation | 15 % | The live tape; the model's input spectrogram; pitch and loudness |
 | README: method, results, who did what | 10 % | The README itself; About links to the repo |
 
@@ -17,7 +17,7 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 
 - **Record first.** The record button is the one big thing on the page; everything else is quieter.
 - **Nothing empty.** A panel appears only when it has something to show.
-- **Answer, then detail.** One verdict first; charts wait under "Details", each opened on demand.
+- **Answer, then detail.** One verdict first; charts follow under "Details", in sections that can be closed.
 - **One model, one mark.** Each model keeps the same colour and marker in every chart.
 - **Plain words.** Terms like UAR are explained where they appear.
 - **Charts** are Svelte components in HTML, CSS and SVG, with no chart library; spectrograms are canvases with one colour map.
@@ -26,10 +26,10 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Moodwave                        Demo  Models  About  GitHub↗ │
+│ Moodwave                    Demo  Evaluation  About  GitHub↗ │
 ├──────────────────────────────────────────────────────────────┤
 │  /               the demo: record → verdict → the details    │
-│  /models         each model and how it does on new voices    │
+│  /evaluation     each model and how it does on new voices    │
 │  /about          pipeline, models, emotion cues, privacy     │
 ├──────────────────────────────────────────────────────────────┤
 │ Made by Atta, Guo & Zhaofeng · 2026            Back to top ↑ │
@@ -55,8 +55,9 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 │                      How do you sound?                       │
 │      Say anything with feeling, and Moodwave will guess      │
 │                  the emotion in your voice.                  │
-│              Need an idea? Try sounding angry 😡             │
-│          "I told you not to touch my things!"  ↻             │
+│                       Need an idea? ↻                        │
+│                     Try sounding angry 😡                    │
+│             "I told you not to touch my things!"             │
 │                                                              │
 │                            ( ● )                             │
 │                   Record · or press Space                    │
@@ -70,7 +71,7 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 - The languages and models are always in view, as pills that toggle: a chosen one has a dark outline. Hovering a model shows its facts (from scratch or transfer, UAR).
 - Default: the browser's language if a model supports it, else the first; all its models chosen.
 - The intro says what the app does. "Say anything" and "Need an idea?" make the sentence a suggestion, not a script.
-- ↻ has a column of its own and the sentence always has room for two lines, so neither ↻ nor the record button moves when the sentence changes.
+- ↻ sits beside "Need an idea?", which never changes, so it stays put while the sentence changes.
 - The suggested sentences are in the chosen language, one per emotion, each written to invite it. They keep to the emotions the chosen models know; ↻ shows another.
 - On a touch screen, the button says only "Record": there is no Space key to press.
 
@@ -112,7 +113,7 @@ The intro shrinks to one line, so the button, tape and verdict fit on one screen
 │   Details                                                    │
 │   Spectrogram                                              ˄ │
 │   What the models heard, from 0.4 s to 3.4 s                 │
-│   (spectrogram, open from the start)                         │
+│   (spectrogram)                                              │
 │   ────────────────────────────────────────────────────────   │
 │   Pitch and loudness                                       ˅ │
 │   How high and how strongly you spoke                        │
@@ -130,7 +131,7 @@ The intro shrinks to one line, so the button, tape and verdict fit on one screen
 
 ### Details
 
-Three sections under the verdict, each a title and a one-line summary that opens on a click. Any number can be open at once; the first starts open. A closed section draws nothing.
+Three sections under the verdict, each a title and a one-line summary. All start open; a round ˄ button closes one. A closed section draws nothing.
 
 | Section | Shows | From |
 |---|---|---|
@@ -153,19 +154,20 @@ Each is shown next to the control it concerns.
 | Browser processing left on | This browser kept its noise suppression on, which can make the results less reliable. |
 | API error | The server's own message, e.g. "The audio is 12.3 s; the limit is 10 s." |
 
-## Models `/models`
+## Evaluation `/evaluation`
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Meet the models                                              │
+│ Evaluation                                                   │
 │ Each model was tested on voices it never heard in training.  │
 │ Pick one to see how it did.                                  │
 │                                                              │
-│ Model  Training  Languages  Corpora  Emotions  UAR  Acc  F1  │
+│ Model  Training  Languages  Emotions  UAR  Accuracy  Macro-F1│
 │ CNN (RAVDESS)   …one row per model; names look like links    │
 │                                                              │
 │ The main score is UAR, unweighted average recall: …          │
-│ UAR by language                0 %       50 %       100 %    │
+│ UAR by language           ¦ What random guessing would score │
+│                               0 %       50 %       100 %     │
 │ English                                                      │
 │ ● CNN (RAVDESS)               ▇▇▇▇▇¦▇▇▇▇▇▇░░░░░░░░   61 %    │
 │ ◆ ResNet-18 (RAVDESS)         ▇▇▇▇▇¦▇▇▇▇░░░░░░░░░░   55 %    │
@@ -178,7 +180,8 @@ Each is shown next to the control it concerns.
 ```
 
 - The table of every model comes first. A model's name looks like a link; a click shows its details below and scrolls to them if they are out of sight. The chosen row is tinted.
-- UAR is explained once, in plain words: "the share of clips a model got right for each emotion, averaged over its emotions". The dashed line is random guessing, e.g. 1 in 8 (13 %) with 8 emotions.
+- The table fits the page; corpora are in each model's details.
+- UAR is explained once, in plain words: "the share of clips a model got right for each emotion, averaged over its emotions". The chart's key names the dashed mark on each bar: what random guessing would score.
 - Bars are grouped by language, best first; a missing metric shows "–".
 - The heatmap's outlined diagonal is each emotion's hit rate, so it needs no separate recall chart. Hovering a cell reads out the counts.
 
@@ -189,11 +192,11 @@ Each is shown next to the control it concerns.
 ```
 
 - **Pipeline:** the steps above, then one numbered line on each.
-- **The models:** the server's models, grouped by training: from scratch, transfer learning, other.
-- **Honest testing:** no speaker is in both the training and the test data. UAR (unweighted average recall) is named in full.
-- **Emotion cues:** a table of each emotion and how the voice tends to change.
+- **Models:** the server's models, grouped by training: from scratch, transfer learning, other.
+- **Testing:** no speaker is in both the training and the test data. UAR (unweighted average recall) is named in full.
+- **Emotions:** a table of each emotion and how the voice tends to change.
 - **Limits:** acted speech, microphones and rooms, accents; the server sleeps when idle.
-- **Privacy and fair use:** audio is analysed in memory and never stored; ask before recording someone; never use the models to make decisions about people.
+- **Privacy:** audio is analysed in memory and never stored; ask before recording someone; never use it to make decisions about people.
 - **Team:** who made it and when, and a link to the code on GitHub.
 
 ## Components
@@ -228,7 +231,7 @@ src/lib/
 
 | Change | Needed for | Note |
 |---|---|---|
-| Optional manifest fields: `training` (`scratch` or `transfer`), `accuracy`, `macro_f1`, `confusion` (counts, true × predicted, in label order), `evaluation` (text), `test_speakers` | Details, Models page | Done: documented in `docs/pipeline.md` §5 and checked by `check_manifest`. `GET /models` passes them through. |
+| Optional manifest fields: `training` (`scratch` or `transfer`), `accuracy`, `macro_f1`, `confusion` (counts, true × predicted, in label order), `evaluation` (text), `test_speakers` | Details, Evaluation page | Done: documented in `docs/pipeline.md` §5 and checked by `check_manifest`. `GET /models` passes them through. |
 | Each prediction gives `window_s: [start, end]`, where its input sits in the take, in seconds | `[ ]` on the tape | Done: `input_window` in `core.features` shares its cut points with `trim_silence` and `fix_length`, so the model input is unchanged. A test checks the window makes exactly the model input. |
 
 ## Nice-to-haves
@@ -257,6 +260,6 @@ All on `feature/web-app`, one commit per step, one pull request. Every step is b
 12. How it works page.
 13. `window_s` in predictions, shown on the tape.
 14. Styling.
-15. Review: settings always shown, stacked bars, a face by the verdict; About replaces How it works; "Details" sections replace the Look closer tabs; a sentence per emotion; a second dummy model, in German and English; a fixed header, a logo, a GitHub mark, Back to top, and a link to a team member's website; checked on phones down to 320 px; a winking logo and the name Moodwave; Evaluation renamed Models (`/models`), with the table first.
+15. Review: settings always shown, stacked bars, a face by the verdict; About replaces How it works; "Details" sections replace the Look closer tabs; a sentence per emotion; a second dummy model, in German and English; a fixed header, a logo, a GitHub mark, Back to top, and a link to a team member's website; checked on phones down to 320 px; a winking logo and the name Moodwave; the Evaluation page leads with its table; all Details sections start open; short About headings.
 
 Nice-to-haves after that, if time allows.

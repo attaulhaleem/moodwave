@@ -24,7 +24,6 @@
 				<th scope="col">Model</th>
 				<th scope="col">Training</th>
 				<th scope="col">Languages</th>
-				<th scope="col">Corpora</th>
 				<th scope="col" class="number">Emotions</th>
 				<th scope="col" class="number">
 					<abbr title="Unweighted average recall">UAR</abbr>
@@ -46,7 +45,6 @@
 					</th>
 					<td>{model.training ? TRAINING_NAMES[model.training] : '–'}</td>
 					<td>{model.languages.map(languageName).join(', ')}</td>
-					<td>{model.corpora.join(', ') || '–'}</td>
 					<td class="number">{model.labels.length}</td>
 					<td class="number">{share(model.uar)}</td>
 					<td class="number">{share(model.accuracy)}</td>
@@ -91,7 +89,7 @@
 
 	th:last-child,
 	td:last-child {
-		padding-right: 0;
+		padding-right: 0.5rem;
 	}
 
 	/* A model's name looks like a link, since a click shows its details. */
@@ -119,7 +117,7 @@
 		font-weight: 600;
 	}
 
-	/* Room between the tint's edge and the names, with the header lined up. */
+	/* Room between the tint's edges and the text, at both ends, with the header lined up. */
 	th:first-child {
 		padding-left: 0.5rem;
 	}

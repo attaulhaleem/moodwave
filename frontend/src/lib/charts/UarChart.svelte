@@ -26,7 +26,13 @@
 </script>
 
 <figure>
-	<figcaption>UAR by language</figcaption>
+	<figcaption>
+		UAR by language
+		<!-- The key to the dashed mark on each bar. -->
+		<span class="key">
+			<span class="tick" aria-hidden="true"></span>What random guessing would score
+		</span>
+	</figcaption>
 	<!-- Name, bar and value side by side; on a narrow screen the name sits above the other two. -->
 	<div class="chart">
 		<div class="axis" aria-hidden="true">
@@ -70,8 +76,25 @@
 	}
 
 	figcaption {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0.25rem 1rem;
 		font-size: 0.85rem;
 		margin-bottom: 0.25rem;
+	}
+
+	.key {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		color: var(--text-secondary);
+	}
+
+	/* The same dashed mark as on the bars. */
+	.tick {
+		height: 1.1rem;
+		border-left: 2px dashed var(--text);
 	}
 
 	.chart {

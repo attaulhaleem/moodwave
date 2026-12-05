@@ -24,10 +24,10 @@
 </script>
 
 <svelte:head>
-	<title>Models · {APP_NAME}</title>
+	<title>Evaluation · {APP_NAME}</title>
 </svelte:head>
 
-<h1>Meet the models</h1>
+<h1>Evaluation</h1>
 <p>Each model was tested on voices it never heard in training. Pick one to see how it did.</p>
 
 {#if server.status === 'ready' && models.length === 0}
@@ -37,8 +37,7 @@
 
 	<p class="note">
 		The main score is UAR, unweighted average recall: the share of clips a model got right for
-		each emotion, averaged over its emotions. The dashed line is what random guessing would
-		score, such as 1 in 8 (13 %) for a model that knows 8 emotions.
+		each emotion, averaged over its emotions.
 	</p>
 	<UarChart {models} selected={selected.id} onselect={pick} />
 
