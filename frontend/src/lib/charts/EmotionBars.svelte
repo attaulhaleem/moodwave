@@ -33,7 +33,7 @@
 
 <figure>
 	<figcaption>
-		How the {several ? 'models' : 'model'} heard you
+		All emotions
 		{#if several}
 			<small>Each bar is the average; each colour is one model's part of it.</small>
 		{/if}

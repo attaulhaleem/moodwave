@@ -53,8 +53,9 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 ┌──────────────────────────────────────────────────────────────┐
 │                                                              │
 │                      How do you sound?                       │
-│     Say one short sentence with feeling, about 3 seconds.    │
-│                    Try sounding angry 😡                     │
+│         Say anything with feeling, about 3 seconds,          │
+│      and Moodwave will tell you which emotion it hears.      │
+│              Need an idea? Try sounding angry 😡             │
 │          "I told you not to touch my things!"  ↻             │
 │                                                              │
 │                            ( ● )                             │
@@ -68,6 +69,7 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 
 - The languages and models are always in view, as pills that toggle: a chosen one has a dark outline. Hovering a model shows its facts (from scratch or transfer, UAR).
 - Default: the browser's language if a model supports it, else the first; all its models chosen.
+- The intro says what the app does. "Say anything" and "Need an idea?" make the sentence a suggestion, not a script.
 - The suggested sentences are in the chosen language, one per emotion, each written to invite it. They keep to the emotions the chosen models know; ↻ shows another.
 - On a touch screen, the button says only "Record": there is no Space key to press.
 
@@ -100,7 +102,7 @@ The intro shrinks to one line, so the button, tape and verdict fit on one screen
 │   😡 Anger                                                   │
 │   All 3 models agree                                         │
 │                                                              │
-│   How the models heard you                                   │
+│   All emotions                                               │
 │   Anger       ████████▓▓▓▓▓▓▒▒▒▒▒▒▒ 61 %                     │
 │   Happiness   ███▓▓▓▒▒ 17 %                                  │
 │   Neutral     ██▓▒ 9 %                                       │
@@ -120,7 +122,7 @@ The intro shrinks to one line, so the button, tape and verdict fit on one screen
 ```
 
 - **Verdict:** the emotion most models put first; a tie goes to the higher average probability. If they disagree: "2 of 3 models · 1 hears fear". With one model: its emotion and probability. A face for the emotion stands beside it.
-- **Bars:** one row per emotion, its bar the models' average. Each colour is one model's part of it (its probability over the number of models); hover a part for that model's own probability. The longest bar fills the row. A model that doesn't know an emotion has no part in its row.
+- **Bars:** "All emotions": one row per emotion, its bar the models' average. Each colour is one model's part of it (its probability over the number of models); hover a part for that model's own probability. The longest bar fills the row. A model that doesn't know an emotion has no part in its row.
 - `[ ]` on the tape outlines what the models heard, and the rest of the take fades. It comes from `window_s` in each prediction.
 - Changing the models after a take shows **Analyse again**: it reuses the take.
 - The verdict is announced to screen readers.

@@ -63,7 +63,10 @@
 	{:else if server.status === 'ready'}
 		{#if !session.take}
 			<div class="intro">
-				<p>Say one short sentence with feeling, about {speechSeconds} seconds.</p>
+				<p>
+					Say anything with feeling, about {speechSeconds} seconds, and {APP_NAME} will tell
+					you which emotion it hears.
+				</p>
 				<SentencePrompt language={session.language} {emotions} />
 			</div>
 		{/if}

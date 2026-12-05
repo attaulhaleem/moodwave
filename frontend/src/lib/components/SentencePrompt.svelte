@@ -16,7 +16,7 @@
 
 <div class="prompt">
 	<p class="hint">
-		Try sounding {EMOTION_ADJECTIVES[suggestion.emotion] ?? suggestion.emotion}
+		Need an idea? Try sounding {EMOTION_ADJECTIVES[suggestion.emotion] ?? suggestion.emotion}
 		<span aria-hidden="true">{EMOTION_EMOJI[suggestion.emotion] ?? ''}</span>
 	</p>
 	<p class="sentence">
