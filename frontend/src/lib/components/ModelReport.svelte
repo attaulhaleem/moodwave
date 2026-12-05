@@ -40,7 +40,7 @@
 		{/each}
 	</dl>
 
-	<h3>Which emotions it mixes up</h3>
+	<h3>Mix-ups</h3>
 	{#if model.confusion}
 		<ConfusionMatrix labels={model.labels} confusion={model.confusion} />
 	{:else}

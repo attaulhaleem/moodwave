@@ -176,7 +176,7 @@ Each is shown next to the control it concerns.
 │ ● CNN (RAVDESS)                                              │
 │   How it was tested · N test speakers                        │
 │   UAR 61 %   Accuracy 64 %   Macro-F1 59 %   Guessing 13 %   │
-│   Which emotions it mixes up: confusion heatmap (row %)      │
+│   Mix-ups: confusion heatmap (row %)                         │
 └──────────────────────────────────────────────────────────────┘
 ```
 
