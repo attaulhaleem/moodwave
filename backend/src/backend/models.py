@@ -8,7 +8,7 @@ from pathlib import Path
 import torch
 
 from core.features import FeatureConfig, input_window, preprocess
-from core.manifest import MANIFEST_FILE, check_manifest
+from core.manifest import MANIFEST_FILE, check_details, result_problems
 
 MODEL_FILE = "model.pt2"
 WEIGHTS_DIR = Path(__file__).resolve().parents[2] / "weights"  # backend/weights
@@ -36,7 +36,11 @@ def find_model_dirs(weights_dir: Path) -> list[Path]:
 def load_model(model_dir: Path) -> Model:
     """Load one model folder. Raise an error if it breaks the model rules."""
     manifest = json.loads((model_dir / MANIFEST_FILE).read_text())
-    check_manifest(manifest, model_dir.name)
+    check_details(manifest, model_dir.name)
+    # A malformed test result is left out, so the model still loads without it.
+    for name, problem in result_problems(manifest).items():
+        logger.warning("Model %s: left out %s. %s", model_dir.name, name, problem)
+        del manifest[name]
     config = FeatureConfig(**manifest["features"])
     module = torch.export.load(model_dir / MODEL_FILE).module()
 

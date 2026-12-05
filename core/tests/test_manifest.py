@@ -5,7 +5,12 @@ import json
 import pytest
 
 from core.features import FeatureConfig
-from core.manifest import MANIFEST_FILE, check_manifest, write_manifest
+from core.manifest import (
+    MANIFEST_FILE,
+    check_manifest,
+    result_problems,
+    write_manifest,
+)
 
 DETAILS = {
     "display_name": "Test model",
@@ -174,3 +179,27 @@ def test_check_manifest_needs_whole_confusion_counts():
 def test_check_manifest_needs_at_least_one_test_speaker():
     with pytest.raises(ValueError, match="test_speakers must be"):
         check_manifest({**MANIFEST, "test_speakers": 0}, "en-test-v1")
+
+
+def test_check_manifest_rejects_a_test_result_given_as_null():
+    with pytest.raises(ValueError, match="uar must be a number from 0 to 1, not None"):
+        check_manifest({**MANIFEST, "uar": None}, "en-test-v1")
+
+
+@pytest.mark.parametrize(
+    "result",
+    [
+        {"uar": True},
+        {"test_speakers": True},
+        {"confusion": [[True, False, False], [0, 1, 0], [0, 0, 1]]},
+    ],
+)
+def test_check_manifest_rejects_true_and_false_as_numbers(result):
+    with pytest.raises(ValueError, match="must be"):
+        check_manifest({**MANIFEST, **result}, "en-test-v1")
+
+
+def test_result_problems_names_each_malformed_result():
+    manifest = {**MANIFEST, "uar": 0.7, "training": "Adam", "test_speakers": 0}
+
+    assert list(result_problems(manifest)) == ["training", "test_speakers"]

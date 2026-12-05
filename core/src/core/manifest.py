@@ -70,6 +70,14 @@ def write_manifest(
 
 def check_manifest(manifest: dict, folder_name: str) -> None:
     """Raise ValueError if a manifest, or its folder's name, breaks the rules."""
+    check_details(manifest, folder_name)
+    problems = result_problems(manifest)
+    if problems:
+        raise ValueError(" ".join(problems.values()))
+
+
+def check_details(manifest: dict, folder_name: str) -> None:
+    """Raise ValueError if the folder's name or a required field breaks the rules."""
     if not re.fullmatch(r"[a-z0-9-]+", folder_name):
         raise ValueError(
             f"Folder name {folder_name!r}: use lowercase letters, digits and dashes."
@@ -108,39 +116,56 @@ def check_manifest(manifest: dict, folder_name: str) -> None:
     unknown_settings = [key for key in features if key not in settings]
     if unknown_settings:
         raise ValueError(f"Unknown settings in features: {unknown_settings}.")
-    check_results(manifest)
 
 
-def check_results(manifest: dict) -> None:
-    """Raise ValueError if one of the optional test results is malformed."""
-    training = manifest.get("training")
-    if training is not None and training not in TRAINING_KINDS:
-        raise ValueError(f'training must be "scratch" or "transfer", not {training!r}.')
+def result_problems(manifest: dict) -> dict[str, str]:
+    """What is wrong with each malformed optional test result, by field name.
+
+    A result given as null counts as malformed: leave it out instead.
+    """
+    problems = {}
+
+    if "training" in manifest and manifest["training"] not in TRAINING_KINDS:
+        problems["training"] = (
+            f'training must be "scratch" or "transfer", not {manifest["training"]!r}.'
+        )
 
     for name in SHARES:
-        value = manifest.get(name)
-        if value is not None and not (
-            isinstance(value, int | float) and 0 <= value <= 1
-        ):
-            raise ValueError(f"{name} must be a number from 0 to 1, not {value!r}.")
+        if name in manifest:
+            value = manifest[name]
+            if not (is_number(value) and 0 <= value <= 1):
+                problems[name] = f"{name} must be a number from 0 to 1, not {value!r}."
 
     n = len(manifest["labels"])
-    confusion = manifest.get("confusion")
-    if confusion is not None and not is_confusion_matrix(confusion, n):
-        raise ValueError(
+    if "confusion" in manifest and not is_confusion_matrix(manifest["confusion"], n):
+        problems["confusion"] = (
             f"confusion must be {n} rows of {n} counts: one row per true label and "
             "one column per predicted label, in the order of labels."
         )
 
-    evaluation = manifest.get("evaluation")
-    if evaluation is not None and not (isinstance(evaluation, str) and evaluation):
-        raise ValueError(f"evaluation must be text, not {evaluation!r}.")
+    if "evaluation" in manifest:
+        evaluation = manifest["evaluation"]
+        if not (isinstance(evaluation, str) and evaluation):
+            problems["evaluation"] = f"evaluation must be text, not {evaluation!r}."
 
-    speakers = manifest.get("test_speakers")
-    if speakers is not None and not (isinstance(speakers, int) and speakers > 0):
-        raise ValueError(
-            f"test_speakers must be a whole number above 0, not {speakers!r}."
-        )
+    if "test_speakers" in manifest:
+        speakers = manifest["test_speakers"]
+        if not (is_whole_number(speakers) and speakers > 0):
+            problems["test_speakers"] = (
+                f"test_speakers must be a whole number above 0, not {speakers!r}."
+            )
+
+    return problems
+
+
+def is_number(value: object) -> bool:
+    """True for an int or a float, but not for True or False, which Python counts as ints."""
+    return isinstance(value, int | float) and not isinstance(value, bool)
+
+
+def is_whole_number(value: object) -> bool:
+    """True for an int, but not for True or False."""
+    return isinstance(value, int) and not isinstance(value, bool)
 
 
 def is_confusion_matrix(confusion: object, n: int) -> bool:
@@ -150,6 +175,6 @@ def is_confusion_matrix(confusion: object, n: int) -> bool:
         and len(confusion) == n
         and all(isinstance(row, list) and len(row) == n for row in confusion)
         and all(
-            isinstance(count, int) and count >= 0 for row in confusion for count in row
+            is_whole_number(count) and count >= 0 for row in confusion for count in row
         )
     )
