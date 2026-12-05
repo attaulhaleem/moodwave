@@ -1,4 +1,5 @@
 import captureWorkletUrl from './capture-worklet.ts?worker&url';
+import { isDropout } from './dropout.ts';
 import { mixToMono, Sound } from './sound.ts';
 import { encodeWav } from './wav.ts';
 
@@ -15,17 +16,17 @@ export type Recording = {
 };
 
 /**
- * Start recording the microphone as it is: at its own sample rate and channels, with no
- * browser processing, like the training recordings. The backend does the rest, as in training.
+ * Start recording the microphone as it is: its own channels, with no browser processing, like
+ * the training recordings. The backend does the rest, as in training.
  * onProgress gets the seconds recorded so far; nothing past MAX_SECONDS is kept.
  */
 export async function startRecording(onProgress: (seconds: number) => void): Promise<Recording> {
 	const stream = await openMicrophone();
 	const settings = stream.getAudioTracks()[0].getSettings();
 
-	// Run at the microphone's own rate, so the browser doesn't resample the sound on the way.
-	// A browser that doesn't report the rate uses its default, the rate its microphone input runs at.
-	const context = new AudioContext({ sampleRate: settings.sampleRate });
+	// Run at the browser's own rate. Asking for another one, such as the microphone's, adds a
+	// resampling step to the audio thread, which makes it likelier to run short of sound.
+	const context = new AudioContext();
 	const maxFrames = MAX_SECONDS * context.sampleRate;
 	const blocks: Float32Array[][] = []; // each block: one array per channel
 	let frameCount = 0;
@@ -33,6 +34,7 @@ export async function startRecording(onProgress: (seconds: number) => void): Pro
 
 	function collect(block: Float32Array[]): void {
 		if (frameCount >= maxFrames) return;
+		if (isDropout(block)) return; // the browser's filler, not sound: the take stays continuous
 		// Cut the last block, so the recording ends at exactly MAX_SECONDS.
 		const kept = block.map((samples) => samples.subarray(0, maxFrames - frameCount));
 		blocks.push(kept);

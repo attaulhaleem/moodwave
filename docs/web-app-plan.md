@@ -89,6 +89,7 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 - The ring around the button follows the voice's loudness.
 - **The tape:** a spectrogram (0–8 kHz) that grows from left to right as you speak, across a fixed 10-s width. The 3-s mark ticks once there is enough speech.
 - Recording stops itself at 10 s, and the take is sent as soon as it stops.
+- The take has no holes: a block of pure digital silence is the browser filling in when its audio thread runs short, not sound, so it is skipped. The audio runs at the browser's own rate, which makes that rarer.
 
 ### After a take
 
