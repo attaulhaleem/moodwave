@@ -34,10 +34,14 @@ class Session {
 	modelsChanged = $derived(!sameItems(this.modelIds, this.analysedIds));
 	/** Why the last action failed, to show the visitor. */
 	error = $state('');
+	/** True when the last analysis failed, so the same take can be sent again. */
+	analysisFailed = $state(false);
 	/** Something that may make the results less reliable. */
 	warning = $state('');
 
 	#recording: Recording | null = null;
+	// Counts the microphone starts; cancel() moves it on, so a start still under way can tell.
+	#starts = 0;
 
 	/** Switch to a language, with all of its models chosen. */
 	chooseLanguage(language: string, models: Model[]): void {
@@ -48,18 +52,27 @@ class Session {
 	/** Turn the microphone on and start recording. The previous take goes once it starts. */
 	async record(): Promise<void> {
 		const before = this.phase;
+		const start = ++this.#starts;
 		this.phase = 'starting'; // the browser may be asking for permission
 		this.error = '';
+		let recording: Recording;
 		try {
-			this.#recording = await startRecording((seconds) => this.#progress(seconds));
+			recording = await startRecording((seconds) => this.#progress(seconds));
 		} catch (error) {
+			if (start !== this.#starts) return; // cancelled meanwhile: nothing to report
 			this.error = messageOf(error);
 			this.phase = before;
 			return;
 		}
+		if (start !== this.#starts) {
+			// Cancelled while the microphone was starting: turn it straight off again.
+			void recording.stop().catch(() => undefined);
+			return;
+		}
+		this.#recording = recording;
 		this.#forgetTake();
-		this.sound = this.#recording.sound;
-		this.warning = processingWarning(this.#recording.processingLeftOn);
+		this.sound = recording.sound;
+		this.warning = processingWarning(recording.processingLeftOn);
 		this.phase = 'recording';
 	}
 
@@ -83,35 +96,47 @@ class Session {
 	async upload(file: File): Promise<void> {
 		if (this.phase !== 'ready' && this.phase !== 'done') return; // busy with another take
 		this.error = '';
-		if (file.size > MAX_UPLOAD_BYTES) {
-			const megabytes = (file.size / 1_000_000).toFixed(1);
-			this.error = `The file is ${megabytes} MB; the limit is ${MAX_UPLOAD_BYTES / 1_000_000} MB.`;
-			return;
-		}
 		this.phase = 'analysing';
 		await this.#useFile(file);
 	}
 
-	/** Turn the microphone off and drop the recording, e.g. when the visitor leaves the page. */
-	async cancel(): Promise<void> {
+	/**
+	 * Stop starting or recording, turn the microphone off and drop what was recorded. For when
+	 * the visitor cancels, or leaves the page.
+	 */
+	cancel(): void {
+		this.#starts++; // a microphone still starting is turned off as soon as it is on
 		const recording = this.#recording;
-		if (!recording) return;
 		this.#recording = null;
-		this.phase = 'ready';
-		await recording.stop().catch(() => undefined); // an empty recording is fine here
+		if (recording) {
+			// The half-made take goes; the one before it went when recording began.
+			this.sound = null;
+			this.warning = '';
+			void recording.stop().catch(() => undefined); // an empty recording is fine here
+		}
+		if (this.phase === 'starting' || this.phase === 'recording') {
+			this.phase = this.take ? 'done' : 'ready';
+		}
 	}
 
 	/** Ask the chosen models about the take. */
 	async analyse(): Promise<void> {
 		if (!this.take) return;
 		const modelIds = [...this.modelIds]; // as they are now, even if the visitor changes them
+		// The server takes no models to mean all of them, so wait until the visitor picks some.
+		if (modelIds.length === 0) {
+			this.phase = 'done';
+			return;
+		}
 		this.phase = 'analysing';
 		this.error = '';
+		this.analysisFailed = false;
 		try {
 			this.predictions = await predict(this.take.file, modelIds);
 			this.analysedIds = modelIds;
 		} catch (error) {
 			this.error = messageOf(error);
+			this.analysisFailed = true;
 		}
 		this.phase = 'done';
 	}
@@ -122,6 +147,13 @@ class Session {
 
 	/** Decode a new take for the tape, then send it to the models. */
 	async #useFile(file: Blob): Promise<void> {
+		// Checked here, as the server refuses larger files with a less helpful message.
+		if (file.size > MAX_UPLOAD_BYTES) {
+			const megabytes = (file.size / 1_000_000).toFixed(1);
+			const limit = MAX_UPLOAD_BYTES / 1_000_000;
+			this.#fail(`The file is ${megabytes} MB; the limit is ${limit} MB.`);
+			return;
+		}
 		let sound: Sound;
 		try {
 			sound = await decodeAudio(file);
@@ -129,7 +161,7 @@ class Session {
 			this.#fail("This file couldn't be read as audio.");
 			return;
 		}
-		// Checked here too, as the server refuses longer takes with a less helpful message.
+		// Checked here too, for the same reason.
 		if (sound.duration > MAX_SECONDS) {
 			this.#fail(
 				`The file is ${sound.duration.toFixed(1)} s long; the limit is ${MAX_SECONDS} s.`
@@ -155,6 +187,7 @@ class Session {
 		this.sound = null;
 		this.predictions = [];
 		this.analysedIds = [];
+		this.analysisFailed = false;
 	}
 }
 

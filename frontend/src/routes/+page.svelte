@@ -34,7 +34,9 @@
 	let heard = $derived(hasResults ? heardWindows(session.predictions) : []);
 	// After a failed analysis, or a change of models, the same take can be analysed again.
 	let canAnalyseAgain = $derived(
-		session.phase === 'done' && (session.error !== '' || session.modelsChanged)
+		session.phase === 'done' &&
+			!noModelChosen &&
+			(session.analysisFailed || session.modelsChanged)
 	);
 
 	// Start with the visitor's own language, once the models are known.
@@ -46,7 +48,7 @@
 	});
 
 	// Leaving the page turns the microphone off.
-	onDestroy(() => void session.cancel());
+	onDestroy(() => session.cancel());
 </script>
 
 <svelte:head>
@@ -78,6 +80,7 @@
 				disabled={noModelChosen}
 				onrecord={() => session.record()}
 				onstop={() => session.stop()}
+				oncancel={() => session.cancel()}
 			/>
 			<UploadButton disabled={!canStart} onfile={(file: File) => session.upload(file)} />
 		</div>

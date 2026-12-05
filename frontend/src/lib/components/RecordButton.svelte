@@ -12,11 +12,14 @@
 		disabled: boolean; // e.g. no model chosen
 		onrecord: () => void;
 		onstop: () => void;
+		oncancel: () => void; // stops waiting for the microphone
 	};
-	let { phase, sound, again, disabled, onrecord, onstop }: Props = $props();
+	let { phase, sound, again, disabled, onrecord, onstop, oncancel }: Props = $props();
 
 	let recording = $derived(phase === 'recording');
-	let busy = $derived(phase === 'starting' || phase === 'analysing');
+	// The browser may be asking for permission; if the question goes unanswered, this cancels.
+	let starting = $derived(phase === 'starting');
+	let canPress = $derived(recording || starting || (!disabled && phase !== 'analysing'));
 	// How loud the voice is right now, from 0 to 1; it sets the size of the ring.
 	let loudness = $state(0);
 	// Seconds recorded, read on each frame together with the loudness.
@@ -39,8 +42,10 @@
 	});
 
 	function toggle(): void {
+		if (!canPress) return;
 		if (recording) onstop();
-		else if (!disabled && !busy) onrecord();
+		else if (starting) oncancel();
+		else onrecord();
 	}
 
 	/** Space starts and stops recording, unless a control that uses Space has the focus. */
@@ -65,8 +70,8 @@
 		class:recording
 		style:--loudness={loudness}
 		onclick={toggle}
-		disabled={!recording && (disabled || busy)}
-		aria-label={recording ? 'Stop recording' : 'Record'}
+		disabled={!canPress}
+		aria-label={recording ? 'Stop recording' : starting ? 'Cancel recording' : 'Record'}
 	>
 		<span class="ring" aria-hidden="true"></span>
 		<span class="dot" aria-hidden="true"></span>
@@ -75,8 +80,8 @@
 	<p>
 		{#if recording}
 			Stop · {formatSeconds(elapsed)} of {MAX_SECONDS} s
-		{:else if phase === 'starting'}
-			Waiting for the microphone…
+		{:else if starting}
+			Waiting for the microphone · press again to cancel
 		{:else}
 			{again ? 'Record again' : 'Record'} <span class="keys">· or press Space</span>
 		{/if}
