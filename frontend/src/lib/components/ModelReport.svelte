@@ -27,7 +27,7 @@
 	</p>
 
 	<p>
-		{model.evaluation ?? "Its manifest doesn't say how it was tested."}
+		{model.evaluation ?? 'Test details not available.'}
 		{#if model.test_speakers}Tested on {model.test_speakers} speakers.{/if}
 	</p>
 
@@ -44,7 +44,7 @@
 	{#if model.confusion}
 		<ConfusionMatrix labels={model.labels} confusion={model.confusion} />
 	{:else}
-		<p class="facts">Its manifest has no confusion matrix yet.</p>
+		<p class="facts">Not available.</p>
 	{/if}
 </section>
 
