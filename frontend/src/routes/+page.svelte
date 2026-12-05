@@ -64,8 +64,7 @@
 		{#if !session.take}
 			<div class="intro">
 				<p>
-					Say anything with feeling, about {speechSeconds} seconds, and {APP_NAME} will tell
-					you which emotion it hears.
+					Say anything with feeling, and {APP_NAME} will guess the emotion in your voice.
 				</p>
 				<SentencePrompt language={session.language} {emotions} />
 			</div>

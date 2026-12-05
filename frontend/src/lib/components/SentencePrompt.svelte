@@ -19,6 +19,8 @@
 		Need an idea? Try sounding {EMOTION_ADJECTIVES[suggestion.emotion] ?? suggestion.emotion}
 		<span aria-hidden="true">{EMOTION_EMOJI[suggestion.emotion] ?? ''}</span>
 	</p>
+	<!-- The button keeps its place whatever the sentence: it has a column of its own, and the
+	     sentence always has room for two lines. -->
 	<p class="sentence">
 		<q>{suggestion.text}</q>
 		<button
@@ -37,22 +39,31 @@
 </div>
 
 <style>
+	.prompt {
+		width: min(100%, 34rem);
+		margin-inline: auto;
+	}
+
 	p {
 		margin: 0;
 	}
 
 	.hint {
+		font-size: clamp(0.9rem, 4.5vw, 1rem); /* one line, even on a small phone */
 		color: var(--text-secondary);
 	}
 
 	.sentence {
-		display: inline-flex;
+		display: grid;
+		grid-template-columns: 2rem 1fr 2rem; /* an empty column balances the button's */
 		align-items: center;
 		gap: 0.5rem;
-		font-size: 1.15rem;
+		min-height: 3em; /* two lines */
+		font-size: clamp(0.95rem, 4vw, 1.15rem);
 	}
 
 	q {
+		grid-column: 2;
 		font-weight: 600;
 	}
 

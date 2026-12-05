@@ -53,8 +53,8 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 ┌──────────────────────────────────────────────────────────────┐
 │                                                              │
 │                      How do you sound?                       │
-│         Say anything with feeling, about 3 seconds,          │
-│      and Moodwave will tell you which emotion it hears.      │
+│      Say anything with feeling, and Moodwave will guess      │
+│                  the emotion in your voice.                  │
 │              Need an idea? Try sounding angry 😡             │
 │          "I told you not to touch my things!"  ↻             │
 │                                                              │
@@ -70,6 +70,7 @@ The brief: a deployed page where anyone can record their voice, see its spectrog
 - The languages and models are always in view, as pills that toggle: a chosen one has a dark outline. Hovering a model shows its facts (from scratch or transfer, UAR).
 - Default: the browser's language if a model supports it, else the first; all its models chosen.
 - The intro says what the app does. "Say anything" and "Need an idea?" make the sentence a suggestion, not a script.
+- ↻ has a column of its own and the sentence always has room for two lines, so neither ↻ nor the record button moves when the sentence changes.
 - The suggested sentences are in the chosen language, one per emotion, each written to invite it. They keep to the emotions the chosen models know; ↻ shows another.
 - On a touch screen, the button says only "Record": there is no Space key to press.
 
