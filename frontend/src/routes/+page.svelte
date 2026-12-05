@@ -103,7 +103,7 @@
 				onlanguage={(language: string) => session.chooseLanguage(language, models)}
 			/>
 			{#if noModelChosen}
-				<p class="error">Choose at least one model to record.</p>
+				<p class="error">Choose at least one model.</p>
 			{/if}
 		</div>
 	{/if}

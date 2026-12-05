@@ -149,7 +149,7 @@ Each is shown next to the control it concerns.
 | Server waking | Waking up the server… up to a minute. |
 | Server unreachable | Can't reach the server. **Retry** |
 | No models | The server has no models loaded. |
-| No model chosen | Choose at least one model to record. |
+| No model chosen | Choose at least one model. |
 | Microphone blocked | Microphone access is blocked. Allow it in the browser, or upload a file. |
 | No microphone | No microphone was found. Upload a file instead. |
 | Browser processing left on | This browser kept its noise suppression on, which can make the results less reliable. |
