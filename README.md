@@ -53,7 +53,6 @@ cd frontend && npm install
 - [CONTRIBUTING.md](CONTRIBUTING.md): how we work (Git, conventions, code style)
 - [docs/adding-a-model.md](docs/adding-a-model.md): how to add a model
 - [docs/pipeline.md](docs/pipeline.md): the rules every model and the app follow
-- [docs/web-app.md](docs/web-app.md): how the web app looks and behaves
 
 ## Credits
 

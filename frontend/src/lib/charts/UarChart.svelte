@@ -54,7 +54,7 @@
 				</button>
 				<div class="bar">
 					{#if model.uar === undefined}
-						<span class="missing">no test results yet</span>
+						<span class="missing">not available</span>
 					{:else}
 						<ScoreBar
 							value={model.uar}
