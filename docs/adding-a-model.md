@@ -65,7 +65,7 @@ write_manifest(
 
 ## 4. Check it in the app
 
-`uv run pytest backend` checks every model folder and says what is wrong. Then try your model in the app ([README](../README.md#development-setup)).
+`uv run pytest backend` checks every model folder and says what is wrong. Then try your model in the app ([setup](../CONTRIBUTING.md#setup)).
 
 ## 5. Open a pull request
 

@@ -24,36 +24,16 @@ backend/
 └── weights/           one folder per model: model.pt2 + manifest.json
 ml/                    training and evaluation: one script per model
 frontend/              SvelteKit app: recording, spectrogram, predictions
-docs/                  the rules, the guide to adding a model, the web app's design
+docs/                  the rules and the guide to adding a model
 data/                  datasets, local only (not in git)
 ```
 
-## Development Setup
-
-**Requirements:** Git with [Git LFS](https://git-lfs.com), [uv](https://docs.astral.sh/uv/) (installs Python 3.12 automatically), Node.js 24, and the [GitHub CLI](https://cli.github.com).
-
-```bash
-git lfs install
-git clone https://github.com/attaulhaleem/moodwave.git
-cd moodwave
-uv sync --all-packages
-cd frontend && npm install
-```
-
-**Make the dummy models** (two untrained models, one English and one German + English; they let the app run before real models exist): `uv run python ml/dummy_model.py`. Add `--made-up-results` to give them invented test results, to try the Evaluation page locally.
-
-**Run the backend:** `uv run backend`. API docs: http://localhost:8000/docs.
-
-**Run the frontend:** `cd frontend && npm run dev`, then open http://localhost:5173.
-
-**Data:** download the datasets you need into `data/<id>/`, where `<id>` is the corpus id defined in [docs/pipeline.md](docs/pipeline.md#1-data-and-labels).
-
 ## Contributing
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): how we work (Git, conventions, code style)
-- [docs/adding-a-model.md](docs/adding-a-model.md): how to add a model
-- [docs/pipeline.md](docs/pipeline.md): the rules every model and the app follow
+To set up the project, run it locally or add a model, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
-Moodwave was made by Atta, Guo & Zhaofeng.
+- **Atta** built the backend and the frontend.
+- **Guo** trained the Chinese models.
+- **Zhaofeng** trained the English models.

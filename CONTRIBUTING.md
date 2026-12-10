@@ -1,6 +1,26 @@
 # Contributing
 
-How we work together on this repository. To add a model, see [docs/adding-a-model.md](docs/adding-a-model.md).
+How to set up the project and how we work together on it. To add a model, see [docs/adding-a-model.md](docs/adding-a-model.md); the rules every model and the app follow are in [docs/pipeline.md](docs/pipeline.md).
+
+## Setup
+
+**Requirements:** Git with [Git LFS](https://git-lfs.com), [uv](https://docs.astral.sh/uv/) (installs Python 3.12 automatically), Node.js 24, and the [GitHub CLI](https://cli.github.com).
+
+```bash
+git lfs install
+git clone https://github.com/attaulhaleem/moodwave.git
+cd moodwave
+uv sync --all-packages
+cd frontend && npm install
+```
+
+**Make the dummy models** (two untrained models, one English and one German + English; they let the app run before real models exist): `uv run python ml/dummy_model.py`. Add `--made-up-results` to give them invented test results, to try the Evaluation page locally.
+
+**Run the backend:** `uv run backend`. API docs: http://localhost:8000/docs.
+
+**Run the frontend:** `cd frontend && npm run dev`, then open http://localhost:5173.
+
+**Data:** download the datasets you need into `data/<id>/`, where `<id>` is the corpus id defined in [docs/pipeline.md](docs/pipeline.md#1-data-and-labels).
 
 ## Git workflow
 
