@@ -1,0 +1,90 @@
+{
+  "display_name": "ResNet-18 (CREMA-D + RAVDESS)",
+  "languages": [
+    "en"
+  ],
+  "corpora": [
+    "cremad",
+    "ravdess"
+  ],
+  "arch": "ResNet-18",
+  "labels": [
+    "neutral",
+    "happiness",
+    "sadness",
+    "anger",
+    "fear",
+    "disgust"
+  ],
+  "features": {
+    "sample_rate": 16000,
+    "duration_s": 3.0,
+    "win_length": 400,
+    "hop_length": 160,
+    "n_fft": 400,
+    "n_mels": 64,
+    "trim_top_db": 40.0,
+    "mean": -28.67099326033167,
+    "std": 36.66076300408306
+  },
+  "uar": 0.6549,
+  "training": "transfer",
+  "accuracy": 0.6531,
+  "macro_f1": 0.6555,
+  "confusion": [
+    [
+      165,
+      20,
+      18,
+      7,
+      14,
+      8
+    ],
+    [
+      16,
+      171,
+      10,
+      33,
+      40,
+      14
+    ],
+    [
+      20,
+      10,
+      164,
+      5,
+      51,
+      34
+    ],
+    [
+      6,
+      24,
+      3,
+      217,
+      13,
+      21
+    ],
+    [
+      2,
+      26,
+      37,
+      15,
+      191,
+      13
+    ],
+    [
+      8,
+      11,
+      31,
+      31,
+      32,
+      171
+    ]
+  ],
+  "evaluation": "Speaker-independent: 18 held-out CREMA-D actors and 4 held-out RAVDESS actors.",
+  "test_speakers": 22,
+  "pretrained_on": "ImageNet-1k (torchvision ResNet18_Weights.IMAGENET1K_V1)",
+  "fold": 1,
+  "seed": 0,
+  "best_epoch": 36
+}
